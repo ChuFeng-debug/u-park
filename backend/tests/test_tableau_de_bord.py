@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -21,7 +21,7 @@ def _deplacer(id_reservation: int, debut: datetime, duree_heures: float = 2) -> 
 
 
 def _maintenant() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 @pytest.fixture()
@@ -100,7 +100,7 @@ def test_only_admin_triggers_no_shows(client, make_user):
 
 def _local(jour: str, heure: int) -> datetime:
     local = datetime.fromisoformat(f"{jour}T{heure:02d}:00").replace(tzinfo=PARIS)
-    return local.astimezone(timezone.utc).replace(tzinfo=None)
+    return local.astimezone(UTC).replace(tzinfo=None)
 
 
 def test_statistics_reflect_dataset(client, make_user):

@@ -1,4 +1,4 @@
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, datetime, time, timedelta
 
 from app.db.session import SessionLocal
 from app.models import Blocage, Utilisateur
@@ -48,8 +48,8 @@ def test_cancellation_frees_the_slot(client, make_user):
 
 def test_blocage_makes_zone_unavailable_on_its_period(client, make_user):
     place = _create_place(client, make_user("administrateur"))
-    demain = date.today() + timedelta(days=1)
-    debut = datetime.combine(demain, time(9), tzinfo=PARIS).astimezone(timezone.utc)
+    demain = datetime.now(PARIS).date() + timedelta(days=1)
+    debut = datetime.combine(demain, time(9), tzinfo=PARIS).astimezone(UTC)
     with SessionLocal() as db:
         id_admin = db.query(Utilisateur.id_utilisateur).order_by(
             Utilisateur.id_utilisateur.desc()

@@ -45,7 +45,7 @@ def get_current_user(
         # Signature invalide ou jeton expiré. On renvoie le même message que
         # pour un utilisateur inexistant : distinguer les deux cas
         # renseignerait un attaquant sur la validité de sa clé.
-        raise credentials_exception
+        raise credentials_exception from None
     if user_id is None:
         raise credentials_exception
 

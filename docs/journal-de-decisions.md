@@ -55,3 +55,15 @@
 - **Pages par profil** : « Mes demandes » pour les visiteurs, « Incidents » et « Mon compte » pour tous, page publique « Données personnelles ». Après connexion, l'administrateur arrive sur le tableau de bord et le visiteur sur ses demandes.
 - **Graphiques** en SVG sans dépendance (`ColumnChart`) : une seule échelle, info-bulle au survol, légende et vue tableau (accessibilité) ; palette validée pour les daltonismes (indigo, orange, vert d'eau).
 - **Dates** : l'API renvoie désormais les dates avec leur fuseau (`+00:00`). Avant, les dates UTC sans fuseau étaient lues comme des heures locales par le navigateur, avec un décalage de 2 h à l'affichage.
+
+## 2026-12-05 (qualité)
+
+- **Base de test isolée** (Q-04) : les tests tournent sur `upark_test`, recréée à vide à chaque lancement puis migrée avec Alembic. Avant, ils écrivaient dans la base de développement et laissaient des parkings et des comptes de test dans les données de démonstration.
+- **Lint** : règles Ruff choisies explicitement dans `pyproject.toml` et version de Ruff épinglée, pour que la CI donne le même résultat que nos machines. La règle B008 est ignorée, car FastAPI déclare ses dépendances dans les valeurs par défaut (`Depends`). Les dates du jour sont prises en heure de Paris plutôt qu'avec `date.today()`.
+- **Intégration continue** (Q-05) : GitHub Actions lance, à chaque pull request et à chaque push sur `main`, le lint et les tests de l'API (avec un PostgreSQL de test) et du front (lint, Vitest, build TypeScript).
+- **Tests du front** (Q-06) : Vitest et Testing Library ; premiers tests sur la garde des routes par rôle (la partie front du critère d'acceptation 4) et sur le formatage des dates et des taux.
+- **Onglets d'administration** (Q-03) : ils passent à la ligne sur ordinateur au lieu de défiler (l'onglet « Journal » était coupé à 1440 px). Sur téléphone, ils défilent et l'onglet de la page ouverte est ramené à l'écran. Focus clavier visible.
+- **Un seul backlog** : `docs/backlog.md` est la référence ; le fichier Excel n'est plus tenu à jour.
+- **Recette** (Q-07) : plan de tests et cahier de recette de 15 scénarios (`docs/cahier-de-recette.md`). Campagne 1 jouée par script sur l'API : 15/15. Elle a révélé que les scénarios « demain 8 h – 10 h » échouaient : les comptes de démo ont déjà des réservations ce matin-là. Les scénarios utilisent désormais des créneaux libres.
+- **Parcours intégré** : un test de bout en bout (`tests/test_parcours_integre.py`) enchaîne les 4 critères d'acceptation en passant uniquement par l'API publique, comme le front.
+- **Navigation sur téléphone** : les liens de l'en-tête passent à la ligne au lieu de défiler sans barre visible (« Administration » était caché).

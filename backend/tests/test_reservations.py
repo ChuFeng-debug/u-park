@@ -1,5 +1,5 @@
 import uuid
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from app.db.session import SessionLocal
@@ -35,7 +35,7 @@ def _create_place(client, admin_headers, type_place: str = "standard") -> dict:
 
 def _slot(start_hour: int = 10, duration_hours: int = 2, days_from_now: int = 1) -> dict:
     """Créneau en heure de Paris, par défaut demain 10h-12h (dans les horaires)."""
-    day = date.today() + timedelta(days=days_from_now)
+    day = datetime.now(PARIS).date() + timedelta(days=days_from_now)
     start = datetime.combine(day, time(start_hour), tzinfo=PARIS)
     end = start + timedelta(hours=duration_hours)
     return {"date_debut": start.isoformat(), "date_fin": end.isoformat()}
@@ -47,7 +47,7 @@ def _add_rule(id_zone: int, roles: list[str]) -> None:
             id_zone=id_zone,
             libelle_regle="Règle de test",
             niveau_priorite=1,
-            date_debut_validite=date.today(),
+            date_debut_validite=datetime.now(PARIS).date(),
             regle_active=True,
         )
         db.add(regle)
@@ -218,7 +218,8 @@ def test_database_rejects_overlapping_confirmed_reservations(client, make_user):
 
     place = _create_place(client, make_user("administrateur"))
     make_user()
-    start = datetime(2030, 1, 7, 9)
+    # Heure UTC sans fuseau, comme la colonne reservation.date_debut la stocke.
+    start = datetime(2030, 1, 7, 9)  # noqa: DTZ001
     with SessionLocal() as db:
         id_user = db.query(Utilisateur.id_utilisateur).order_by(Utilisateur.id_utilisateur.desc()).first()[0]
 

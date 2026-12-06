@@ -1,6 +1,6 @@
 """Signalement et traitement des incidents de stationnement."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,7 @@ from app.services.exceptions import InvalidRequestError, NotFoundError
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def create_incident(db: Session, user: Utilisateur, payload: IncidentCreate) -> Incident:

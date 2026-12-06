@@ -10,7 +10,7 @@ réservations pour les filtrer en mémoire serait bien plus coûteux que de
 laisser PostgreSQL répondre avec ses index.
 """
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, exists, func, select
@@ -42,7 +42,7 @@ class Creneau:
         # le refuser que de deviner la borne manquante.
         if (debut is None) != (fin is None):
             raise InvalidRequestError("Indiquer à la fois debut et fin, ou aucun des deux")
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        now = datetime.now(UTC).replace(tzinfo=None)
         self.maintenant = debut is None
         self.debut = to_utc_naive(debut) if debut else now
         self.fin = to_utc_naive(fin) if fin else now
@@ -58,7 +58,7 @@ class Creneau:
         à 23 h 30 UTC un lundi correspond au mardi 1 h 30 à Paris : lire la
         date brute en UTC désignerait le mauvais jour d'ouverture.
         """
-        local = self.debut.replace(tzinfo=timezone.utc).astimezone(ZoneInfo(settings.campus_timezone))
+        local = self.debut.replace(tzinfo=UTC).astimezone(ZoneInfo(settings.campus_timezone))
         return local.date()
 
 
@@ -72,7 +72,7 @@ def to_utc_naive(value: datetime) -> datetime:
     """
     if value.tzinfo is None:
         return value
-    return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value.astimezone(UTC).replace(tzinfo=None)
 
 
 def _chevauche(debut_col, fin_col, creneau: Creneau):

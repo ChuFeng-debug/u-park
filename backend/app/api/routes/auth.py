@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -50,7 +50,7 @@ def register(payload: UserRegister, db: Session = Depends(get_db)) -> UserOut:
             status_code=status.HTTP_403_FORBIDDEN, detail="Ce rôle ne peut pas être choisi à l'inscription"
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     user = Utilisateur(
         email=payload.email,
         mot_de_passe_hash=hash_password(payload.password),

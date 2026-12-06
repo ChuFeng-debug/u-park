@@ -54,6 +54,15 @@ démo : voir la sortie du script de seed (mot de passe commun
 
 Tous les utilisateurs disposent de « Mon compte » (profil, mot de passe, export et suppression RGPD).
 
+## Tests et intégration continue
+
+```bash
+cd backend && pytest       # 61 tests de l'API, sur une base de test dédiée
+cd frontend && npm test    # tests du front (Vitest)
+```
+
+À chaque pull request, GitHub Actions lance le lint et tous les tests (`.github/workflows/ci.yml`). Les scénarios de recette manuelle sont dans [docs/cahier-de-recette.md](docs/cahier-de-recette.md).
+
 ## Documentation
 
-Voir [docs/](docs/) : modèle conceptuel de données (`mcd_upark.html`), schéma relationnel (`schema.sql`), données personnelles (`rgpd.md`) et journal de décisions. La documentation de l'API est générée par FastAPI sur http://localhost:8000/docs.
+Voir [docs/](docs/) : [backlog](docs/backlog.md) (seul backlog de référence), [cadrage](docs/cadrage.md), [questionnaire usagers](docs/questionnaire.md), [cahier de recette](docs/cahier-de-recette.md), modèle de données (`mcd_upark.html`), schéma relationnel (`schema.sql`), données personnelles (`rgpd.md`) et [journal de décisions](docs/journal-de-decisions.md). La documentation de l'API est générée par FastAPI sur http://localhost:8000/docs.

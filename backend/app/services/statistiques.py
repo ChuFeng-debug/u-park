@@ -7,7 +7,7 @@ pas. Les annulations et no-shows ne consomment pas de capacité.
 """
 
 from collections import defaultdict
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models import Parking, Place, Reservation, Zone
-from app.schemas.statistiques import Indicateurs, StatJour, Statistiques, StatZone
+from app.schemas.statistiques import Indicateurs, Statistiques, StatJour, StatZone
 from app.services.exceptions import InvalidRequestError
 from app.services.reservations import marquer_no_shows
 
@@ -113,9 +113,9 @@ def calculer(
         for zone, _ in zones
     }
 
-    debut_utc = datetime.combine(du, time.min, tzinfo=tz).astimezone(timezone.utc)
+    debut_utc = datetime.combine(du, time.min, tzinfo=tz).astimezone(UTC)
     fin_utc = datetime.combine(au + timedelta(days=1), time.min, tzinfo=tz).astimezone(
-        timezone.utc
+        UTC
     )
     # Jour local du début de réservation (colonnes stockées en UTC sans fuseau).
     #

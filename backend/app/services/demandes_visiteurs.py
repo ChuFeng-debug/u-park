@@ -6,7 +6,7 @@ ou refuse. Ce détour permet de contrôler les entrées extérieures sur le
 campus, et d'attribuer la place plutôt que de la laisser choisir.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -34,7 +34,7 @@ from app.services.reservations import VISITEUR_ROLE, create_reservation, roles_a
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def create_demande(

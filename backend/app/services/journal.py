@@ -5,7 +5,7 @@ fonctionnelles courtes : jamais d'email, de nom, de mot de passe ni de
 contenu libre saisi par l'utilisateur.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -23,7 +23,7 @@ def journaliser(
     db.add(
         Trace(
             id_utilisateur=id_utilisateur,
-            horodatage=datetime.now(timezone.utc).replace(tzinfo=None),
+            horodatage=datetime.now(UTC).replace(tzinfo=None),
             type_action=type_action,
             entite_cible=entite_cible,
             identifiant_cible=identifiant_cible,
