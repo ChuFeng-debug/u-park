@@ -154,6 +154,12 @@ h2 {
   background: rgba(255, 255, 255, 0.16);
 }
 
+/* Navigation au clavier : le lien qui a le focus doit se voir sur l'en-tête sombre. */
+.layout__nav a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
 .layout__auth {
   display: flex;
   align-items: center;
@@ -925,13 +931,23 @@ th[scope="row"] {
 
 /* ---------- Administration ---------- */
 
+/* Les onglets passent à la ligne : avant, ils défilaient horizontalement et
+   l'onglet « Journal » était coupé à 1440 px sans qu'on voie qu'il en restait. */
 .admin__tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: -8px 0 24px;
-  padding-bottom: 4px;
-  overflow-x: auto;
-  scrollbar-width: thin;
+}
+
+/* Sur téléphone, une seule ligne qui défile reste plus compacte. */
+@media (max-width: 600px) {
+  .admin__tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
 }
 
 .admin__tabs a {
@@ -948,6 +964,12 @@ th[scope="row"] {
 
 .admin__tabs a:hover {
   color: var(--primary);
+}
+
+/* Navigation au clavier : l'onglet qui a le focus doit se voir. */
+.admin__tabs a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .admin__tabs a.active {
@@ -1167,11 +1189,12 @@ th[scope="row"] {
     margin-left: auto;
   }
 
+  /* Les liens passent à la ligne : avant, ils défilaient sans barre visible et
+     « Administration » restait caché hors de l'écran. */
   .layout__nav {
     order: 3;
     flex-basis: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
   }
 
   .layout__nav a {
