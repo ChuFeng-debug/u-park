@@ -1,0 +1,71 @@
+# Intégration continue : à chaque pull request (et à chaque push sur main),
+# le lint et les tests du back et du front doivent passer.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    name: API (ruff + pytest)
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: upark
+          POSTGRES_PASSWORD: upark_ci_password
+          POSTGRES_DB: upark
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U upark"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: upark
+      POSTGRES_PASSWORD: upark_ci_password
+      SECRET_KEY: ci-only-secret-key
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Installer les dépendances
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Tests (base de test upark_test, recréée par les tests)
+        run: pytest -q
+
+  frontend:
+    name: Front (oxlint + vitest + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Build (vérifie aussi les types TypeScript)
+        run: npm run build
