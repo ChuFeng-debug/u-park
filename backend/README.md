@@ -48,8 +48,15 @@ du script pour la liste complète).
 ## Tests
 
 ```bash
-pytest
+pytest          # 61 tests de l'API
+ruff check .    # lint
 ```
+
+Les tests tournent sur une base **dédiée**, `upark_test`, créée sur le même
+serveur PostgreSQL et **recréée à vide à chaque lancement** (voir
+`tests/conftest.py`). La base de développement et ses données de démo ne sont
+jamais touchées. La base doit tourner (`docker compose up -d db`) ; le nom de
+la base de test peut être changé avec `TEST_POSTGRES_DB`.
 
 ## Migrations
 
