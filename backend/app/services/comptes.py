@@ -1,7 +1,7 @@
 """Gestion des comptes : profil, droits RGPD, administration des utilisateurs."""
 
 import secrets
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -25,7 +25,7 @@ STATUTS_COMPTE = {"actif", "suspendu"}
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def roles_de(db: Session, id_utilisateur: int) -> list[str]:
@@ -61,7 +61,7 @@ def exporter(db: Session, user: Utilisateur) -> dict:
     def valeur(value):
         # Dates stockées en UTC sans fuseau : on l'explicite dans l'export.
         if isinstance(value, datetime) and value.tzinfo is None:
-            return value.replace(tzinfo=timezone.utc)
+            return value.replace(tzinfo=UTC)
         return value
 
     def rows(model, *criteres) -> list[dict]:

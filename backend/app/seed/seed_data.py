@@ -7,7 +7,7 @@ bout sur les profils étudiant, personnel, visiteur et administrateur.
 """
 
 import math
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
@@ -62,7 +62,7 @@ def _create_user(
     role_code: str,
     besoin_pmr: bool = False,
 ) -> Utilisateur:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     user = Utilisateur(
         email=email,
         mot_de_passe_hash=hash_password(DEMO_PASSWORD),
@@ -213,7 +213,7 @@ def seed(historique: bool = True) -> None:
         )
         db.flush()
 
-        today = date.today()
+        today = datetime.now(ZoneInfo(settings.campus_timezone)).date()
         # Règles d'accès en vigueur depuis la rentrée (couvre l'historique simulé).
         rentree = date(today.year if today.month >= 9 else today.year - 1, 9, 1)
         zones = _create_campus(db, min(rentree, today - timedelta(days=60)))
@@ -233,9 +233,9 @@ def seed(historique: bool = True) -> None:
 
         def _utc(jour: date, heure: int) -> datetime:
             local = datetime.combine(jour, time(heure), tzinfo=tz)
-            return local.astimezone(timezone.utc).replace(tzinfo=None)
+            return local.astimezone(UTC).replace(tzinfo=None)
 
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        now = datetime.now(UTC).replace(tzinfo=None)
         db.add_all(
             [
                 Reservation(

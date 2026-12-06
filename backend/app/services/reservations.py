@@ -17,7 +17,7 @@ Les transitions sont irréversibles : on n'annule pas une réservation déjà
 honorée, et un no-show ne redevient jamais confirmé.
 """
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import or_
@@ -42,8 +42,8 @@ def _check_slot_in_opening_hours(zone: Zone, date_debut: datetime, date_fin: dat
     """Vérifie le créneau et renvoie le jour (heure locale) de la réservation."""
     # Les horaires d'une zone sont exprimés en heure locale du campus.
     tz = ZoneInfo(settings.campus_timezone)
-    debut_local = date_debut.replace(tzinfo=timezone.utc).astimezone(tz)
-    fin_local = date_fin.replace(tzinfo=timezone.utc).astimezone(tz)
+    debut_local = date_debut.replace(tzinfo=UTC).astimezone(tz)
+    fin_local = date_fin.replace(tzinfo=UTC).astimezone(tz)
     if debut_local.date() != fin_local.date():
         raise InvalidRequestError("Une réservation doit commencer et finir le même jour")
     if debut_local.time() < zone.heure_ouverture or fin_local.time() > zone.heure_fermeture:
@@ -159,7 +159,7 @@ def create_reservation(
 
     date_debut = to_utc_naive(date_debut)
     date_fin = to_utc_naive(date_fin)
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = datetime.now(UTC).replace(tzinfo=None)
 
     if date_debut < now:
         raise InvalidRequestError("Impossible de réserver un créneau passé")
@@ -206,7 +206,7 @@ def create_reservation(
         # confirmées qui se chevauchent sur une même place. Le perdant reçoit
         # une IntegrityError, qu'on traduit ici en erreur métier lisible.
         db.rollback()
-        raise ConflictError("Place déjà réservée sur ce créneau")
+        raise ConflictError("Place déjà réservée sur ce créneau") from None
     if commit:
         db.commit()
         db.refresh(reservation)
@@ -250,7 +250,7 @@ def _cancel(db: Session, reservation: Reservation, motif: str | None) -> Reserva
         raise ConflictError("Véhicule déjà entré, la réservation ne peut plus être annulée")
 
     reservation.statut_reservation = "annulee"
-    reservation.date_annulation = datetime.now(timezone.utc).replace(tzinfo=None)
+    reservation.date_annulation = datetime.now(UTC).replace(tzinfo=None)
     reservation.motif_annulation = motif
     db.commit()
     db.refresh(reservation)
@@ -273,7 +273,7 @@ def cancel_reservations_in_zone(
         )
         .all()
     )
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = datetime.now(UTC).replace(tzinfo=None)
     for reservation in reservations:
         reservation.statut_reservation = "annulee"
         reservation.date_annulation = now
@@ -288,7 +288,7 @@ def enregistrer_passage(db: Session, user: Utilisateur, id_reservation: int) -> 
         raise ConflictError("Seule une réservation confirmée peut être présentée à l'entrée")
     if reservation.date_passage is not None:
         raise ConflictError("Passage déjà enregistré")
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = datetime.now(UTC).replace(tzinfo=None)
     # Tolérance d'avance : on accepte le véhicule un peu avant l'heure, sans
     # quoi un conducteur arrivé cinq minutes en avance serait refusé.
     ouverture = reservation.date_debut - timedelta(minutes=settings.passage_avance_minutes)
@@ -312,7 +312,7 @@ def marquer_no_shows(db: Session, now: datetime | None = None) -> int:
     que celles-ci portent sur des statuts à jour. Le paramètre `now`
     injectable rend la fonction testable sans attendre le délai réel.
     """
-    now = now or datetime.now(timezone.utc).replace(tzinfo=None)
+    now = now or datetime.now(UTC).replace(tzinfo=None)
     limite = now - timedelta(minutes=settings.no_show_delai_minutes)
     # UPDATE ... WHERE en un seul ordre SQL plutôt qu'une boucle Python.
     # `synchronize_session=False` dispense SQLAlchemy de répercuter la

@@ -17,7 +17,7 @@ Hypothèses :
 
 import random
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import insert
@@ -71,7 +71,7 @@ def _creer_population(db: Session, mot_de_passe_hash: str, rng: random.Random) -
         ("personnel", 420, False),
         ("visiteur", 40, False),
     ]
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    now = datetime.now(UTC).replace(tzinfo=None)
     groupes: dict[tuple[str, bool], list[int]] = {}
     for role, nombre, pmr in effectifs:
         ids = db.scalars(
@@ -140,7 +140,7 @@ def simuler(
     rng = random.Random(GRAINE)
     tz = ZoneInfo(settings.campus_timezone)
     now_local = datetime.now(tz)
-    now_utc = now_local.astimezone(timezone.utc).replace(tzinfo=None)
+    now_utc = now_local.astimezone(UTC).replace(tzinfo=None)
     places_exclues = places_exclues or set()
     population = _creer_population(db, mot_de_passe_hash, rng)
 
@@ -158,7 +158,7 @@ def simuler(
 
     def _utc(jour: date, heure: float) -> datetime:
         local = datetime.combine(jour, time.min, tzinfo=tz) + timedelta(hours=heure)
-        return local.astimezone(timezone.utc).replace(tzinfo=None)
+        return local.astimezone(UTC).replace(tzinfo=None)
 
     lignes: list[dict] = []
     debut_periode = now_local.date() - timedelta(days=jours_passes)
