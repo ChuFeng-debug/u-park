@@ -11,6 +11,7 @@ import type {
   PlaceWithDisponibilite,
   ZoneWithDisponibilite,
 } from "../types/api";
+import { CarIcon, FloatingDots, OccupancyRing } from "../components/Visuels";
 import { isStaff } from "../utils/format";
 
 interface CreneauForm {
@@ -238,6 +239,7 @@ function ZonePlaces({
                 title={`${place.numero_place} · ${type} · ${placeStatus(place)}`}
                 onClick={() => setSelectedId(isSelected ? null : place.id_place)}
               >
+                {!place.disponible && <CarIcon />}
                 <span className="place-tile__num">{place.numero_place}</span>
                 {place.type_place !== "standard" && <span className="place-tile__type">{type}</span>}
               </button>
@@ -371,13 +373,51 @@ export default function CataloguePage() {
     return grouped;
   }, [zones]);
 
+  // Chiffres de la bannière, calculés sur les zones ouvertes pour le créneau.
+  const totals = zones
+    .filter((zone) => zone.zone_active)
+    .reduce(
+      (acc, zone) => ({
+        libres: acc.libres + zone.nombre_places_libres,
+        total: acc.total + zone.nombre_places,
+      }),
+      { libres: 0, total: 0 },
+    );
+  const remplissage = totals.total > 0 ? Math.round((1 - totals.libres / totals.total) * 100) : 0;
+
   if (loading) return <p>Chargement du catalogue…</p>;
 
   const creneauLabel = formatCreneau(creneauForm);
 
   return (
     <div className="catalogue">
-      <h1>Catalogue des parkings</h1>
+      <section className="hero" aria-labelledby="titre-catalogue">
+        <FloatingDots />
+        <div className="hero__text">
+          <p className="hero__eyebrow">U-Park · Cité Descartes</p>
+          <h1 id="titre-catalogue">Catalogue des parkings</h1>
+          <p className="hero__lead">Choisissez un créneau, puis votre place sur le plan.</p>
+        </div>
+        {creneau && totals.total > 0 && (
+          <dl className="hero__stats">
+            <div style={{ "--i": 0 } as CSSProperties}>
+              <dt>places libres</dt>
+              <dd>{totals.libres.toLocaleString("fr-FR")}</dd>
+            </div>
+            <div style={{ "--i": 1 } as CSSProperties}>
+              <dt>parkings</dt>
+              <dd>{parkings.length}</dd>
+            </div>
+            <div style={{ "--i": 2 } as CSSProperties}>
+              <dt>remplissage</dt>
+              <dd>{remplissage} %</dd>
+              <span className="hero__bar" aria-hidden="true">
+                <span style={{ width: `${remplissage}%` }} />
+              </span>
+            </div>
+          </dl>
+        )}
+      </section>
       <section className="creneau-bar" aria-label="Créneau recherché">
         <CreneauPicker value={creneauForm} onChange={setCreneauForm} />
         {creneau ? (
@@ -398,11 +438,18 @@ export default function CataloguePage() {
       {parkings.map((parking, index) => (
         <section
           key={parking.id_parking}
-          className="parking-card"
+          className={`parking-card parking-card--c${index % 6}`}
           style={{ "--i": Math.min(index, 8) } as CSSProperties}
         >
-          <h2>{parking.nom_parking}</h2>
-          <p>{parking.localisation_parking}</p>
+          <div className="parking-card__head">
+            <span className="parking-card__icon" aria-hidden="true">
+              P
+            </span>
+            <div>
+              <h2>{parking.nom_parking}</h2>
+              <p>{parking.localisation_parking}</p>
+            </div>
+          </div>
           {parking.description_parking && <p className="muted">{parking.description_parking}</p>}
           <div className="zone-list">
             {(zonesByParking[parking.id_parking] ?? []).map((zone, zoneIndex) => (
@@ -411,7 +458,12 @@ export default function CataloguePage() {
                 className={`zone-card ${zone.zone_active ? "" : "zone-card--blocked"}`}
                 style={{ "--i": Math.min(zoneIndex, 8) } as CSSProperties}
               >
-                <h3>{zone.nom_zone}</h3>
+                <div className="zone-card__head">
+                  <h3>{zone.nom_zone}</h3>
+                  {zone.zone_active && (
+                    <OccupancyRing libres={zone.nombre_places_libres} total={zone.nombre_places} />
+                  )}
+                </div>
                 <p>
                   Ouvert de {zone.heure_ouverture.slice(0, 5)} à {zone.heure_fermeture.slice(0, 5)}
                 </p>
