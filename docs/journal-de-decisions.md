@@ -74,3 +74,12 @@
 - Comme l'administrateur avant lui, le gestionnaire n'est pas soumis aux règles d'accès ni à la restriction PMR quand il réserve (tests, événements, dépannage).
 - Comptes de démo : `gestion@campus.fr` (Sofia, la responsable logistique des personas) et `admin@campus.fr` (administrateur des comptes).
 - **Interface plus vive et animée** : palette plus franche (violet, corail, turquoise, jaune), en-tête en dégradé qui ondule, cartes qui apparaissent en cascade. Le choix des places devient un **plan de parking** : une case par place, colorée selon son état (libre, PMR, prise), qu'on sélectionne puis qu'on confirme. Les cases sont de vrais boutons (clavier, `aria-pressed`), et toutes les animations sont coupées quand le système demande moins de mouvement (`prefers-reduced-motion`).
+
+## 2026-12-09 (vérification de la carte PMR)
+
+- **L'accès PMR n'est plus déclaratif.** Demandé par l'enseignant : l'usager dépose une photo (ou un PDF) de sa carte mobilité inclusion avec sa date de fin de validité et son accord explicite ; l'**administrateur des comptes** la consulte, puis valide (en fixant la fin de validité) ou refuse (avec un motif visible par la personne). Il n'est plus possible de cocher « PMR » à l'inscription ou dans « Mon compte ». Migration `8b2e3d4c5f60`.
+- **La photo est supprimée dès la décision**, ainsi qu'à la renonciation et à l'effacement du compte. Elle n'est jamais servie publiquement, et chaque consultation est journalisée. Choix fait parce que la carte est une donnée de santé (voir `docs/rgpd.md`).
+- **Validité** : une place PMR n'est réservable que si la carte vérifiée est encore valable le jour du créneau. Pendant le renouvellement d'une carte, l'accès en cours reste valable jusqu'à la décision (date déclarée et date vérifiée sont distinctes).
+- **Reprise de l'existant** : les comptes déjà marqués PMR sont repris comme vérifiés, sans date de fin connue.
+- **Hors périmètre pour l'instant** : que faire quand toutes les places PMR sont prises (places « accessibles », réaffectation d'un non-PMR, règle de dernier recours) ; à décider avec l'université.
+- **Performance** : les animations du fond à points et des dégradés repeignaient de grandes surfaces à chaque image (environ un quart d'un cœur de processeur en continu). Elles déplacent désormais des calques (`transform`), traités par la carte graphique ; le dégradé de l'en-tête n'est plus animé.
