@@ -14,6 +14,7 @@ from app.models import (
     Role,
     Utilisateur,
 )
+from app.services import pmr as pmr_service
 from app.services.exceptions import (
     AccessDeniedError,
     ConflictError,
@@ -136,9 +137,9 @@ def anonymiser(db: Session, user: Utilisateur, mot_de_passe: str) -> int:
     user.email = f"compte-supprime-{user.id_utilisateur}@anonyme.u-park.fr"
     user.nom_utilisateur = "Utilisateur"
     user.prenom_utilisateur = "Supprimé"
-    # Le besoin PMR est une donnée de santé, donc sensible : on la remet à sa
-    # valeur par défaut au lieu de la laisser en place.
-    user.besoin_pmr = False
+    # Les données PMR relèvent de la santé, donc sensibles : tout est effacé,
+    # photo de la carte comprise si une vérification était en cours.
+    pmr_service.reinitialiser(user)
     user.statut_compte = "supprime"
     # Mot de passe remplacé par une valeur aléatoire que personne ne connaît —
     # pas même le code, qui ne la conserve pas. Le compte devient définitivement

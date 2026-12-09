@@ -73,6 +73,11 @@ def _create_user(
         besoin_pmr=besoin_pmr,
         date_creation_compte=now,
     )
+    if besoin_pmr:
+        # Compte de démo dont la carte mobilité inclusion a déjà été vérifiée.
+        user.statut_pmr = "verifie"
+        user.date_fin_declaree_pmr = user.date_fin_validite_pmr = now.date() + timedelta(days=365)
+        user.date_verification_pmr = now.replace(tzinfo=None)
     db.add(user)
     db.flush()
     db.add(

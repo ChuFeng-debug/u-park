@@ -1,4 +1,5 @@
 import os
+import tempfile
 import uuid
 from datetime import UTC
 from pathlib import Path
@@ -12,6 +13,8 @@ os.environ.setdefault("POSTGRES_PORT", "5433")
 # hérité de l'environnement ne redirige pas les tests vers la base de dev.
 TEST_DB = os.environ.get("TEST_POSTGRES_DB", "upark_test")
 os.environ["POSTGRES_DB"] = TEST_DB
+# Les photos de carte PMR des tests vont dans un dossier temporaire.
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="upark-tests-")
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402
@@ -71,6 +74,8 @@ def make_user(client):
                 prenom_utilisateur="User",
                 statut_compte="actif",
                 besoin_pmr=besoin_pmr,
+                # Un compte PMR de test a une carte déjà vérifiée.
+                statut_pmr="verifie" if besoin_pmr else "aucun",
                 date_creation_compte=now,
             )
             db.add(user)

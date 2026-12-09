@@ -1263,17 +1263,12 @@ body::before {
   to { transform: translate3d(2%, 2%, 0) scale(1.06); }
 }
 
-/* ----- En-tête : dégradé violet qui ondule doucement ----- */
+/* ----- En-tête : dégradé violet ----- */
+/* Fixe : animer la position d'un fond oblige le navigateur à repeindre
+   toute la barre à chaque image, ce qui coûtait du processeur en continu. */
 .layout__header {
-  background: linear-gradient(110deg, var(--primary-950) 0%, var(--primary-800) 40%, var(--primary-2) 78%, #b83a9e 118%);
-  background-size: 170% 100%;
-  animation: header-shift 18s ease-in-out infinite alternate;
+  background: linear-gradient(110deg, var(--primary-950) 0%, var(--primary-800) 45%, var(--primary-2) 85%, #b83a9e 125%);
   box-shadow: 0 6px 24px rgba(58, 31, 192, 0.22);
-}
-
-@keyframes header-shift {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
 }
 
 /* ----- Titres de page en dégradé ----- */
@@ -1581,21 +1576,25 @@ button:not([class]):disabled,
    ===================================================================== */
 
 /* ----- Fond à points qui dérive lentement, sur tout le site ----- */
+/* Le calque déborde d'un motif en haut et à gauche, puis glisse d'un motif
+   en boucle : on déplace le calque (rapide, fait par la carte graphique)
+   au lieu de redessiner son fond à chaque image. */
 body::after {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: -26px 0 0 -26px;
   z-index: -1;
   pointer-events: none;
   background-image: radial-gradient(rgba(91, 61, 245, 0.16) 1.3px, transparent 1.6px);
   background-size: 26px 26px;
   -webkit-mask-image: radial-gradient(ellipse at 50% 20%, #000 20%, transparent 75%);
   mask-image: radial-gradient(ellipse at 50% 20%, #000 20%, transparent 75%);
-  animation: dots-move 60s linear infinite;
+  animation: dots-move 9s linear infinite;
+  will-change: transform;
 }
 
 @keyframes dots-move {
-  to { background-position: 260px 130px; }
+  to { transform: translate(26px, 26px); }
 }
 
 /* ----- Bannière d'accueil du catalogue ----- */
@@ -1612,11 +1611,27 @@ body::after {
   border-radius: 24px;
   color: #ffffff;
   background: linear-gradient(120deg, var(--primary-800), var(--primary) 38%, #9b3dd6 70%, var(--accent) 112%);
-  background-size: 180% 100%;
   box-shadow: 0 18px 40px rgba(91, 61, 245, 0.3);
-  animation:
-    rise 0.55s var(--ease-out) both,
-    header-shift 14s ease-in-out infinite alternate;
+  animation: rise 0.55s var(--ease-out) both;
+}
+
+/* Dégradé animé : un calque deux fois plus large qui coulisse lentement. */
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -50%;
+  width: 200%;
+  background: linear-gradient(110deg, var(--primary-800), var(--primary) 25%, #9b3dd6 50%, var(--accent) 75%, var(--primary) 100%);
+  animation: hero-pan 16s ease-in-out infinite alternate;
+  will-change: transform;
+  pointer-events: none;
+}
+
+@keyframes hero-pan {
+  from { transform: translateX(-12%); }
+  to { transform: translateX(12%); }
 }
 
 .hero__text,
@@ -1873,6 +1888,45 @@ button:not([class]):hover:not(:disabled)::after,
   }
 }
 
+/* ----- Accès PMR ----- */
+.pmr-panel {
+  margin-top: 20px;
+}
+
+.pmr-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.pmr-status--ok {
+  background: #e6eeff;
+  color: #1d4dbb;
+}
+
+.pmr-status--wait {
+  background: var(--sun-soft);
+  color: #865300;
+}
+
+.pmr-status--ko {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.pmr-card-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  margin: 8px 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  object-fit: contain;
+  background: var(--bg-subtle);
+}
+
 /* ----- Moins de mouvement si l'utilisateur l'a demandé ----- */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1885,8 +1939,8 @@ button:not([class]):hover:not(:disabled)::after,
 
   body::before,
   body::after,
-  .layout__header,
   .hero,
+  .hero::before,
   .floating-dots span {
     animation: none !important;
   }

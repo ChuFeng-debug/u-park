@@ -30,6 +30,7 @@ from app.services.exceptions import (
     NotFoundError,
     ServiceError,
 )
+from app.services.pmr import pmr_actif
 from app.services.reservations import VISITEUR_ROLE, create_reservation, roles_autorises
 
 
@@ -94,7 +95,7 @@ def _candidate_places(db: Session, demandeur: Utilisateur, creneau: Creneau) -> 
         query = db.query(Place).filter(Place.id_zone == zone.id_zone)
         # Les places PMR ne sont proposées qu'aux personnes concernées, pour
         # ne pas les consommer au détriment de qui en a besoin.
-        if not demandeur.besoin_pmr:
+        if not pmr_actif(demandeur, creneau.jour):
             query = query.filter(Place.type_place != "pmr")
         places = query.order_by(Place.numero_place).all()
         libres = places_disponibles(db, places, creneau)

@@ -15,6 +15,7 @@ import AdminHome from "./pages/admin/AdminHome";
 import DemandesPage from "./pages/admin/DemandesPage";
 import IncidentsAdminPage from "./pages/admin/IncidentsPage";
 import JournalPage from "./pages/admin/JournalPage";
+import PmrPage from "./pages/admin/PmrPage";
 import ReglesPage from "./pages/admin/ReglesPage";
 import ReservationsAdminPage from "./pages/admin/ReservationsAdminPage";
 import UtilisateursPage from "./pages/admin/UtilisateursPage";
@@ -56,6 +57,7 @@ export default function App() {
             <Route index element={<AdminHome />} />
             <Route element={<RoleRoute roles={["administrateur"]} />}>
               <Route path="utilisateurs" element={<UtilisateursPage />} />
+              <Route path="pmr" element={<PmrPage />} />
               <Route path="journal" element={<JournalPage />} />
             </Route>
             <Route element={<RoleRoute roles={["gestionnaire"]} />}>

@@ -8,6 +8,7 @@ from app.models import AttributionRole, Trace, Utilisateur
 from app.schemas.auth import UserAdminOut, UserAdminUpdate
 from app.schemas.trace import TraceOut
 from app.services import comptes as compte_service
+from app.services import pmr as pmr_service
 from app.services.journal import champs_modifies, journaliser
 
 router = APIRouter(prefix="/admin", tags=["administration"])
@@ -20,7 +21,8 @@ def _to_admin_out(db: Session, user: Utilisateur) -> UserAdminOut:
         nom_utilisateur=user.nom_utilisateur,
         prenom_utilisateur=user.prenom_utilisateur,
         statut_compte=user.statut_compte,
-        besoin_pmr=user.besoin_pmr,
+        besoin_pmr=pmr_service.pmr_actif(user, pmr_service.aujourd_hui()),
+        statut_pmr=user.statut_pmr,
         roles=compte_service.roles_de(db, user.id_utilisateur),
         date_creation_compte=user.date_creation_compte,
     )

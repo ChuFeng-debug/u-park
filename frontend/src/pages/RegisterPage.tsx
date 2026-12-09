@@ -20,7 +20,6 @@ export default function RegisterPage() {
     nom_utilisateur: "",
     prenom_utilisateur: "",
     role: "etudiant" as Role,
-    besoin_pmr: false,
   });
   // Hors de `form` : ce champ sert uniquement à la vérification, il n'est pas envoyé à l'API.
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -141,14 +140,10 @@ export default function RegisterPage() {
             ))}
           </select>
         </label>
-        <label className="form-checkbox">
-          <input
-            type="checkbox"
-            checked={form.besoin_pmr}
-            onChange={(e) => setForm({ ...form, besoin_pmr: e.target.checked })}
-          />
-          Besoin d'accessibilité PMR
-        </label>
+        <p className="muted">
+          Besoin d'une place PMR ? Après l'inscription, demandez l'accès dans « Mon compte » avec
+          votre carte mobilité inclusion.
+        </p>
         {error && <p className="form-error">{error}</p>}
         <button type="submit" disabled={submitting}>
           {submitting ? "Création…" : "Créer le compte"}

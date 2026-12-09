@@ -2,6 +2,9 @@
 .env
 .env.local
 
+# Photos de carte PMR en attente de vérification : données de santé, jamais versionnées
+backend/uploads/
+
 # Python
 __pycache__/
 *.pyc

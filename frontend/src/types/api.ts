@@ -6,8 +6,28 @@ export interface UserOut {
   nom_utilisateur: string;
   prenom_utilisateur: string;
   statut_compte: string;
+  /** Accès PMR effectif aujourd'hui : carte vérifiée et encore valable. */
   besoin_pmr: boolean;
+  statut_pmr?: StatutPmr;
+  date_fin_declaree_pmr?: string | null;
+  date_fin_validite_pmr?: string | null;
+  motif_refus_pmr?: string | null;
   roles: string[];
+}
+
+export type StatutPmr = "aucun" | "en_attente" | "verifie" | "refuse";
+
+export interface PmrDemandeOut {
+  id_utilisateur: number;
+  nom_utilisateur: string;
+  prenom_utilisateur: string;
+  statut_pmr: StatutPmr;
+  date_demande_pmr: string | null;
+  date_fin_declaree_pmr: string | null;
+  date_fin_validite_pmr: string | null;
+  date_verification_pmr: string | null;
+  motif_refus_pmr: string | null;
+  a_justificatif: boolean;
 }
 
 export interface Token {
@@ -21,7 +41,6 @@ export interface RegisterPayload {
   nom_utilisateur: string;
   prenom_utilisateur: string;
   role: Role;
-  besoin_pmr?: boolean;
 }
 
 export interface ParkingOut {

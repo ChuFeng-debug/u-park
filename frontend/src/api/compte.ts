@@ -4,7 +4,6 @@ import type { DemandeVisiteurOut, IncidentOut, PrioriteIncident, UserOut } from 
 export interface ProfilUpdate {
   nom_utilisateur?: string;
   prenom_utilisateur?: string;
-  besoin_pmr?: boolean;
 }
 
 export async function updateMe(payload: ProfilUpdate): Promise<UserOut> {
@@ -26,6 +25,27 @@ export async function exportMe(): Promise<unknown> {
 
 export async function deleteMe(motDePasse: string): Promise<void> {
   await http.delete("/auth/me", { data: { mot_de_passe: motDePasse } });
+}
+
+// ---------- Accès PMR ----------
+
+/** Demande d'accès PMR : photo de la carte mobilité inclusion et fin de validité. */
+export async function demanderPmr(payload: {
+  date_fin_validite: string;
+  consentement: boolean;
+  justificatif: File;
+}): Promise<UserOut> {
+  const form = new FormData();
+  form.append("date_fin_validite", payload.date_fin_validite);
+  form.append("consentement", String(payload.consentement));
+  form.append("justificatif", payload.justificatif);
+  const { data } = await http.post<UserOut>("/auth/me/pmr", form);
+  return data;
+}
+
+export async function renoncerPmr(): Promise<UserOut> {
+  const { data } = await http.delete<UserOut>("/auth/me/pmr");
+  return data;
 }
 
 // ---------- Visiteurs ----------
