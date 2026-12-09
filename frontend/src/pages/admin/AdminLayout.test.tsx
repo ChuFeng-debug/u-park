@@ -16,7 +16,7 @@ function afficher(roles: string[]) {
   );
 }
 
-const ONGLETS_COMPTES = ["Tableau de bord", "Utilisateurs", "Journal"];
+const ONGLETS_COMPTES = ["Tableau de bord", "Utilisateurs", "Accès PMR", "Journal"];
 const ONGLETS_ZONES = ["Zones et blocages", "Règles d'accès", "Demandes visiteurs", "Incidents", "Réservations"];
 
 beforeEach(() => {

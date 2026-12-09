@@ -7,6 +7,7 @@ import type {
   IncidentOut,
   ParkingOut,
   PlaceOut,
+  PmrDemandeOut,
   PrioriteIncident,
   RegleAccesOut,
   ReservationAdminOut,
@@ -239,5 +240,32 @@ export async function listTraces(params: {
   id_utilisateur?: number;
 }): Promise<TraceOut[]> {
   const { data } = await http.get<TraceOut[]>("/admin/traces", { params: clean(params) });
+  return data;
+}
+
+// ---------- Accès PMR (administrateur des comptes) ----------
+
+export async function listPmr(statut: string): Promise<PmrDemandeOut[]> {
+  const { data } = await http.get<PmrDemandeOut[]>("/admin/pmr", { params: { statut } });
+  return data;
+}
+
+/** Photo de la carte, récupérée avec le jeton puis affichée localement. */
+export async function fetchJustificatifPmr(idUtilisateur: number): Promise<Blob> {
+  const { data } = await http.get<Blob>(`/admin/pmr/${idUtilisateur}/justificatif`, {
+    responseType: "blob",
+  });
+  return data;
+}
+
+export async function validerPmr(idUtilisateur: number, dateFinValidite: string): Promise<PmrDemandeOut> {
+  const { data } = await http.post<PmrDemandeOut>(`/admin/pmr/${idUtilisateur}/valider`, {
+    date_fin_validite: dateFinValidite,
+  });
+  return data;
+}
+
+export async function refuserPmr(idUtilisateur: number, motif: string): Promise<PmrDemandeOut> {
+  const { data } = await http.post<PmrDemandeOut>(`/admin/pmr/${idUtilisateur}/refuser`, { motif });
   return data;
 }

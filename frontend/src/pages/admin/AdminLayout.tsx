@@ -10,6 +10,7 @@ import { useAuth } from "../../contexts/AuthContext";
 export const TABS = [
   { to: "/admin", label: "Tableau de bord", end: true, role: "administrateur" },
   { to: "/admin/utilisateurs", label: "Utilisateurs", role: "administrateur" },
+  { to: "/admin/pmr", label: "Accès PMR", role: "administrateur" },
   { to: "/admin/journal", label: "Journal", role: "administrateur" },
   { to: "/admin/zones", label: "Zones et blocages", role: "gestionnaire" },
   { to: "/admin/regles", label: "Règles d'accès", role: "gestionnaire" },
