@@ -1576,6 +1576,303 @@ button:not([class]):disabled,
   box-shadow: 0 4px 14px rgba(91, 61, 245, 0.3);
 }
 
+/* =====================================================================
+   Encore plus de couleur et de mouvement (décembre 2026, 2e passe)
+   ===================================================================== */
+
+/* ----- Fond à points qui dérive lentement, sur tout le site ----- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(91, 61, 245, 0.16) 1.3px, transparent 1.6px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 20%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 20%, #000 20%, transparent 75%);
+  animation: dots-move 60s linear infinite;
+}
+
+@keyframes dots-move {
+  to { background-position: 260px 130px; }
+}
+
+/* ----- Bannière d'accueil du catalogue ----- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 22px;
+  padding: 34px 36px;
+  border-radius: 24px;
+  color: #ffffff;
+  background: linear-gradient(120deg, var(--primary-800), var(--primary) 38%, #9b3dd6 70%, var(--accent) 112%);
+  background-size: 180% 100%;
+  box-shadow: 0 18px 40px rgba(91, 61, 245, 0.3);
+  animation:
+    rise 0.55s var(--ease-out) both,
+    header-shift 14s ease-in-out infinite alternate;
+}
+
+.hero__text,
+.hero__stats {
+  position: relative; /* au-dessus des points */
+}
+
+.hero__eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.layout__content .hero h1 {
+  margin: 0;
+  font-size: 2.3rem;
+  color: #ffffff;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+.hero__lead {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.hero__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  min-width: 118px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: pop 0.5s var(--ease-pop) both;
+  animation-delay: calc(250ms + var(--i, 0) * 110ms);
+}
+
+.hero__stats dd {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.hero__stats dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.hero__bar {
+  display: block;
+  order: -1; /* sous le libellé (colonne inversée) */
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.hero__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffe08a, #ffffff);
+  transform-origin: left;
+  animation: grow 1.1s var(--ease-out) both 0.5s;
+}
+
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Points lumineux qui flottent, sur un calque qui ne prend aucune place */
+.floating-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.floating-dots span {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+  animation: float-dot 8s ease-in-out infinite alternate;
+}
+
+@keyframes float-dot {
+  0% { translate: 0 0; opacity: 0.35; }
+  50% { opacity: 0.9; }
+  100% { translate: 14px -22px; opacity: 0.45; }
+}
+
+/* ----- Une couleur par parking ----- */
+.parking-card--c0 { --pc: #5b3df5; --pc-2: #8b6cff; }
+.parking-card--c1 { --pc: #ff5e3a; --pc-2: #ff9a6b; }
+.parking-card--c2 { --pc: #0ea5a0; --pc-2: #4fd1c5; }
+.parking-card--c3 { --pc: #e8930c; --pc-2: #ffc24d; }
+.parking-card--c4 { --pc: #e0447e; --pc-2: #ff7fae; }
+.parking-card--c5 { --pc: #2f6fe4; --pc-2: #6aa1ff; }
+
+.parking-card {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pc, var(--primary)) 7%, #ffffff) 0, #ffffff 140px);
+}
+
+.parking-card:hover {
+  border-color: color-mix(in srgb, var(--pc, var(--primary)) 35%, #ffffff);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--pc, var(--primary)) 16%, transparent);
+}
+
+.parking-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.parking-card__head p {
+  margin: 2px 0 0;
+}
+
+.parking-card__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-family: var(--font-brand);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--pc, var(--primary)), var(--pc-2, var(--primary-2)));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--pc, var(--primary)) 40%, transparent);
+  transition: transform 0.3s var(--ease-pop);
+}
+
+.parking-card:hover .parking-card__icon {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.zone-card:hover {
+  border-color: color-mix(in srgb, var(--pc, var(--primary)) 40%, #ffffff);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--pc, var(--primary)) 18%, transparent);
+}
+
+.zone-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ----- Anneau de remplissage ----- */
+.ring {
+  flex: none;
+  margin: -4px -4px 0 0;
+}
+
+.ring__track {
+  fill: none;
+  stroke: #ece9f7;
+  stroke-width: 6;
+}
+
+.ring__value {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: var(--c);
+  stroke-dashoffset: var(--v);
+  animation: ring-fill 1.1s var(--ease-out) both 0.3s;
+}
+
+.ring--ok .ring__value { stroke: #12a66a; }
+.ring--tight .ring__value { stroke: #f5a524; }
+.ring--full .ring__value { stroke: var(--accent); }
+
+@keyframes ring-fill {
+  from { stroke-dashoffset: var(--c); }
+}
+
+.ring__label {
+  font-family: var(--font-brand);
+  font-size: 12px;
+  font-weight: 800;
+  fill: var(--ink);
+}
+
+/* ----- Voiture sur les places prises ----- */
+.place-tile--taken .car-icon {
+  color: #8f89a8;
+}
+
+/* ----- Reflet qui balaie les boutons au survol ----- */
+button:not([class]),
+.zone-card__open,
+.place-confirm button {
+  position: relative;
+  overflow: hidden;
+}
+
+button:not([class])::after,
+.zone-card__open::after,
+.place-confirm button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+  pointer-events: none;
+}
+
+button:not([class]):hover:not(:disabled)::after,
+.zone-card__open:hover:not(:disabled)::after,
+.place-confirm button:hover:not(:disabled)::after {
+  left: 130%;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 24px 20px;
+  }
+
+  .layout__content .hero h1 {
+    font-size: 1.7rem;
+  }
+
+  .hero__stats > div {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
 /* ----- Moins de mouvement si l'utilisateur l'a demandé ----- */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1587,7 +1884,10 @@ button:not([class]):disabled,
   }
 
   body::before,
-  .layout__header {
+  body::after,
+  .layout__header,
+  .hero,
+  .floating-dots span {
     animation: none !important;
   }
 }
