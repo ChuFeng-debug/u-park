@@ -21,6 +21,7 @@ export default function LoginPage() {
       const user = await login(email, password);
       // Chaque profil arrive sur sa page principale.
       if (user.roles.includes("administrateur")) navigate("/admin");
+      else if (user.roles.includes("gestionnaire")) navigate("/admin/zones");
       else if (user.roles.includes("visiteur")) navigate("/demandes");
       else navigate("/");
     } catch (err) {

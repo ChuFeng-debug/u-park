@@ -14,10 +14,22 @@ export const ROLE_LABEL: Record<string, string> = {
   etudiant: "Étudiant",
   personnel: "Personnel",
   visiteur: "Visiteur",
+  gestionnaire: "Gestionnaire des zones",
   administrateur: "Administrateur",
 };
 
 export const ROLES = Object.keys(ROLE_LABEL);
+
+/**
+ * Rôles de gestion. L'administrateur gère les comptes (utilisateurs, journal,
+ * statistiques) ; le gestionnaire gère tout ce qui touche aux places. Ni l'un
+ * ni l'autre n'est soumis aux règles d'accès des zones quand il réserve.
+ */
+export const STAFF_ROLES = ["administrateur", "gestionnaire"];
+
+export function isStaff(roles: string[]): boolean {
+  return roles.some((role) => STAFF_ROLES.includes(role));
+}
 
 export const STATUT_RESERVATION_LABEL: Record<string, string> = {
   confirmee: "confirmée",

@@ -43,7 +43,7 @@ def list_incidents(
     statut: Literal["ouvert", "en_cours", "resolu"] | None = Query(default=None),
     id_zone: int | None = Query(default=None),
     db: Session = Depends(get_db),
-    _admin: Utilisateur = Depends(require_roles("administrateur")),
+    _admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> list[Incident]:
     query = db.query(Incident)
     if statut is not None:
@@ -58,7 +58,7 @@ def update_incident(
     id_incident: int,
     payload: IncidentUpdate,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> Incident:
     incident = incident_service.update_incident(db, admin, id_incident, payload)
     journaliser(db, admin.id_utilisateur, "incident.modification", "incident", id_incident,

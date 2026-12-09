@@ -16,6 +16,7 @@ export default function Layout() {
   // l'entrée « Administration », et inversement.
   const roles = user?.roles ?? [];
   const isAdmin = roles.includes("administrateur");
+  const isGestionnaire = roles.includes("gestionnaire");
   const isVisitor = roles.includes("visiteur");
 
   // Après déconnexion, on quitte la page courante : elle est peut-être
@@ -45,7 +46,9 @@ export default function Layout() {
           {user && <NavLink to="/reservations">Mes réservations</NavLink>}
           {isVisitor && <NavLink to="/demandes">Mes demandes</NavLink>}
           {user && <NavLink to="/incidents">Incidents</NavLink>}
-          {isAdmin && <NavLink to="/admin">Administration</NavLink>}
+          {(isAdmin || isGestionnaire) && (
+            <NavLink to="/admin">{isAdmin ? "Administration" : "Gestion des zones"}</NavLink>
+          )}
         </nav>
         <div className="layout__auth">
           {user ? (

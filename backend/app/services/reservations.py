@@ -34,7 +34,9 @@ from app.services.exceptions import (
     NotFoundError,
 )
 
-ADMIN_ROLE = "administrateur"
+# Rôles du personnel de gestion, non soumis aux règles d'accès des zones ni à
+# la restriction PMR quand ils réservent (tests, événements, dépannage).
+STAFF_ROLES = {"administrateur", "gestionnaire"}
 VISITEUR_ROLE = "visiteur"
 
 
@@ -79,7 +81,7 @@ def roles_autorises(db: Session, id_zone: int, jour: date) -> set[str] | None:
 def _check_access(
     db: Session, user: Utilisateur, user_roles: set[str], zone: Zone, place: Place, jour: date
 ) -> None:
-    if ADMIN_ROLE in user_roles:
+    if STAFF_ROLES & user_roles:
         return
     if place.type_place == "pmr" and not user.besoin_pmr:
         raise AccessDeniedError("Place réservée aux personnes à mobilité réduite")

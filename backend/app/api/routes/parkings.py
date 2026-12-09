@@ -27,7 +27,7 @@ def get_parking(id_parking: int, db: Session = Depends(get_db)) -> Parking:
 def create_parking(
     payload: ParkingCreate,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> Parking:
     parking = Parking(**payload.model_dump())
     db.add(parking)
@@ -42,7 +42,7 @@ def update_parking(
     id_parking: int,
     payload: ParkingUpdate,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> Parking:
     parking = db.get(Parking, id_parking)
     if parking is None:

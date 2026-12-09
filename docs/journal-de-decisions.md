@@ -67,3 +67,10 @@
 - **Recette** (Q-07) : plan de tests et cahier de recette de 15 scénarios (`docs/cahier-de-recette.md`). Campagne 1 jouée par script sur l'API : 15/15. Elle a révélé que les scénarios « demain 8 h – 10 h » échouaient : les comptes de démo ont déjà des réservations ce matin-là. Les scénarios utilisent désormais des créneaux libres.
 - **Parcours intégré** : un test de bout en bout (`tests/test_parcours_integre.py`) enchaîne les 4 critères d'acceptation en passant uniquement par l'API publique, comme le front.
 - **Navigation sur téléphone** : les liens de l'en-tête passent à la ligne au lieu de défiler sans barre visible (« Administration » était caché).
+
+## 2026-12-09 (rôles de gestion et interface)
+
+- **Deux rôles de gestion au lieu d'un.** L'administrateur ne gère plus que les comptes : utilisateurs et rôles, journal, statistiques (tableau de bord). Un nouveau rôle, le **gestionnaire des zones**, gère tout ce qui touche aux places : parkings, zones, places, blocages, règles d'accès, réservations, incidents et demandes des visiteurs. Aucun des deux ne peut faire le travail de l'autre (403), et aucun ne s'obtient par inscription : l'administrateur nomme les gestionnaires. Migration `7a1d2c3b4e5f`.
+- Comme l'administrateur avant lui, le gestionnaire n'est pas soumis aux règles d'accès ni à la restriction PMR quand il réserve (tests, événements, dépannage).
+- Comptes de démo : `gestion@campus.fr` (Sofia, la responsable logistique des personas) et `admin@campus.fr` (administrateur des comptes).
+- **Interface plus vive et animée** : palette plus franche (violet, corail, turquoise, jaune), en-tête en dégradé qui ondule, cartes qui apparaissent en cascade. Le choix des places devient un **plan de parking** : une case par place, colorée selon son état (libre, PMR, prise), qu'on sélectionne puis qu'on confirme. Les cases sont de vrais boutons (clavier, `aria-pressed`), et toutes les animations sont coupées quand le système demande moins de mouvement (`prefers-reduced-motion`).

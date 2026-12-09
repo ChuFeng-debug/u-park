@@ -57,7 +57,7 @@ def _add_rule(id_zone: int, roles: list[str]) -> None:
 
 
 def test_create_and_list_reservation(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     user_headers = make_user("etudiant")
 
     response = client.post(
@@ -77,7 +77,7 @@ def test_reservation_requires_auth(client):
 
 
 def test_overlapping_reservation_rejected(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
 
     first = client.post(
         "/reservations", json={"id_place": place["id_place"], **_slot()}, headers=make_user()
@@ -93,7 +93,7 @@ def test_overlapping_reservation_rejected(client, make_user):
 
 
 def test_user_cannot_hold_two_places_on_same_slot(client, make_user):
-    admin_headers = make_user("administrateur")
+    admin_headers = make_user("gestionnaire")
     place_a = _create_place(client, admin_headers)
     place_b = _create_place(client, admin_headers)
     user_headers = make_user("etudiant")
@@ -110,7 +110,7 @@ def test_user_cannot_hold_two_places_on_same_slot(client, make_user):
 
 
 def test_past_slot_rejected(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     response = client.post(
         "/reservations",
         json={"id_place": place["id_place"], **_slot(days_from_now=-1)},
@@ -120,7 +120,7 @@ def test_past_slot_rejected(client, make_user):
 
 
 def test_slot_outside_opening_hours_rejected(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     response = client.post(
         "/reservations",
         json={"id_place": place["id_place"], **_slot(start_hour=19, duration_hours=3)},
@@ -130,7 +130,7 @@ def test_slot_outside_opening_hours_rejected(client, make_user):
 
 
 def test_pmr_place_requires_pmr_need(client, make_user):
-    place = _create_place(client, make_user("administrateur"), type_place="pmr")
+    place = _create_place(client, make_user("gestionnaire"), type_place="pmr")
 
     refused = client.post(
         "/reservations", json={"id_place": place["id_place"], **_slot()}, headers=make_user()
@@ -146,7 +146,7 @@ def test_pmr_place_requires_pmr_need(client, make_user):
 
 
 def test_access_rule_restricts_zone_to_target_roles(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     _add_rule(place["id_zone"], ["personnel"])
 
     refused = client.post(
@@ -163,7 +163,7 @@ def test_access_rule_restricts_zone_to_target_roles(client, make_user):
 
 
 def test_cancel_reservation(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     user_headers = make_user()
 
     created = client.post(
@@ -186,7 +186,7 @@ def test_cancel_reservation(client, make_user):
 
 
 def test_cannot_cancel_others_reservation(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     owner_headers = make_user()
 
     created = client.post(
@@ -200,7 +200,7 @@ def test_cannot_cancel_others_reservation(client, make_user):
 
 
 def test_reservation_on_blocked_zone_rejected(client, make_user):
-    admin_headers = make_user("administrateur")
+    admin_headers = make_user("gestionnaire")
     place = _create_place(client, admin_headers)
     client.patch(f"/zones/{place['id_zone']}", json={"zone_active": False}, headers=admin_headers)
 
@@ -216,7 +216,7 @@ def test_database_rejects_overlapping_confirmed_reservations(client, make_user):
 
     from app.models import Reservation, Utilisateur
 
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     make_user()
     # Heure UTC sans fuseau, comme la colonne reservation.date_debut la stocke.
     start = datetime(2030, 1, 7, 9)  # noqa: DTZ001

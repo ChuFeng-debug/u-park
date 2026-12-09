@@ -7,15 +7,25 @@
   --bg-sunken: #edebf7;
   --border: #e2dff2;
 
-  --primary-950: #1c1554;
-  --primary-800: #2c1f8f;
-  --primary: #4433c8;
-  --primary-hover: #3626ab;
-  --primary-soft: #eeecfb;
+  --primary-950: #1d0f5e;
+  --primary-800: #3a1fc0;
+  --primary: #5b3df5;
+  --primary-hover: #4a2be0;
+  --primary-soft: #efebff;
+  --primary-2: #7b3df5; /* second ton des dégradés violets */
 
-  --accent: #ff6a45;
-  --accent-hover: #e8522f;
-  --accent-soft: #ffe9e1;
+  --accent: #ff5e3a;
+  --accent-hover: #f0461f;
+  --accent-soft: #ffe7df;
+  --accent-text: #d8431f; /* corail assez sombre pour du texte sur fond clair */
+
+  --teal: #0ea5a0;
+  --teal-soft: #dcf7f4;
+  --sun: #f5a524;
+  --sun-soft: #fff3d6;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.4);
 
   --danger: #d13a4f;
   --danger-soft: #fbe6ea;
@@ -1224,5 +1234,360 @@ th[scope="row"] {
   .inline-form input,
   .inline-form select {
     width: 100%;
+  }
+}
+
+/* =====================================================================
+   Habillage vif et animé (décembre 2026)
+   Couleurs plus franches, cartes qui apparaissent en cascade, plan de
+   places interactif. Toutes les animations sont coupées pour les
+   personnes qui ont demandé moins de mouvement (voir la fin du fichier).
+   ===================================================================== */
+
+/* ----- Fond : trois halos de couleur qui dérivent lentement ----- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 15% 10%, rgba(91, 61, 245, 0.16), transparent 70%),
+    radial-gradient(34% 30% at 90% 6%, rgba(255, 94, 58, 0.13), transparent 70%),
+    radial-gradient(40% 34% at 72% 96%, rgba(14, 165, 160, 0.13), transparent 70%);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 2%, 0) scale(1.06); }
+}
+
+/* ----- En-tête : dégradé violet qui ondule doucement ----- */
+.layout__header {
+  background: linear-gradient(110deg, var(--primary-950) 0%, var(--primary-800) 40%, var(--primary-2) 78%, #b83a9e 118%);
+  background-size: 170% 100%;
+  animation: header-shift 18s ease-in-out infinite alternate;
+  box-shadow: 0 6px 24px rgba(58, 31, 192, 0.22);
+}
+
+@keyframes header-shift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* ----- Titres de page en dégradé ----- */
+.layout__content h1 {
+  background: linear-gradient(90deg, var(--primary-950), var(--primary) 55%, var(--accent-text));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ----- Boutons principaux : dégradé, petit soulèvement au survol ----- */
+button:not([class]),
+.zone-card__open,
+.place-confirm button {
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  box-shadow: 0 4px 14px rgba(91, 61, 245, 0.28);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+button:not([class]):hover:not(:disabled),
+.zone-card__open:hover:not(:disabled),
+.place-confirm button:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--primary-hover), #6a2fe6);
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px rgba(91, 61, 245, 0.36);
+}
+
+button:not([class]):active:not(:disabled),
+.zone-card__open:active:not(:disabled),
+.place-confirm button:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+button:not([class]):disabled,
+.zone-card__open:disabled,
+.place-confirm button:disabled {
+  box-shadow: none;
+}
+
+/* ----- Apparition en cascade des blocs ----- */
+@keyframes rise {
+  from { opacity: 0; translate: 0 16px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.creneau-bar,
+.parking-card,
+.card,
+.stat-grid > * {
+  animation: rise 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.parking-card {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.parking-card:hover {
+  border-color: #d9d1ff;
+  box-shadow: 0 12px 32px rgba(58, 31, 192, 0.1);
+}
+
+.zone-card {
+  background: var(--bg);
+  animation: rise 0.45s var(--ease-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+  transition: transform 0.22s var(--ease-out), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.zone-card:hover {
+  transform: translateY(-4px);
+  border-color: #cfc5ff;
+  box-shadow: 0 14px 28px rgba(91, 61, 245, 0.15);
+}
+
+.zone-card--blocked:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.zone-card__open {
+  margin-top: 8px;
+}
+
+/* ----- Badges plus francs ----- */
+.badge--available {
+  background: #d8f6e7;
+  color: #0b7449;
+}
+
+.badge--tight {
+  background: var(--sun-soft);
+  color: #865300;
+}
+
+/* ----- Plan des places ----- */
+.place-picker {
+  margin-top: 10px;
+}
+
+.place-grid {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 8px;
+  /* Certaines zones comptent plus de 200 places : défilement interne. */
+  max-height: 300px;
+  overflow-y: auto;
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+.place-grid li {
+  animation: tile-in 0.35s var(--ease-pop) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+
+@keyframes tile-in {
+  from { opacity: 0; scale: 0.6; }
+  to { opacity: 1; scale: 1; }
+}
+
+.place-tile {
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--bg);
+  box-shadow: 0 1px 2px rgba(28, 21, 84, 0.08);
+  transition:
+    transform 0.18s var(--ease-out),
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.place-tile--free {
+  background: #e2f8ec;
+  border-color: #9fe3c2;
+  color: #0b6a43;
+}
+
+.place-tile--free:hover:not(:disabled) {
+  background: #cdf2de;
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 8px 18px rgba(18, 166, 106, 0.25);
+}
+
+.place-tile--pmr.place-tile--free {
+  background: #e6eeff;
+  border-color: #a9c4ff;
+  color: #1d4dbb;
+}
+
+.place-tile--pmr.place-tile--free:hover:not(:disabled) {
+  background: #d4e2ff;
+  box-shadow: 0 8px 18px rgba(29, 77, 187, 0.25);
+}
+
+.place-tile--taken {
+  background: repeating-linear-gradient(135deg, #eeecf4 0 6px, #e3e0ed 6px 12px);
+  color: #77728c;
+}
+
+/* Une place libre mais non réservable par ce profil (PMR, zone réservée…). */
+.place-tile:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.place-tile--free:disabled {
+  opacity: 0.55;
+}
+
+.place-tile--selected,
+.place-tile--selected.place-tile--free,
+.place-tile--selected.place-tile--pmr.place-tile--free {
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  border-color: transparent;
+  color: #ffffff;
+  transform: translateY(-3px) scale(1.08);
+  box-shadow:
+    0 0 0 4px rgba(91, 61, 245, 0.22),
+    0 10px 22px rgba(91, 61, 245, 0.38);
+  animation: pick 0.45s var(--ease-pop);
+}
+
+@keyframes pick {
+  0% { scale: 0.86; }
+  60% { scale: 1.12; }
+  100% { scale: 1; }
+}
+
+.place-tile:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.place-tile__type {
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.85;
+}
+
+.place-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.place-legend__item::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 4px;
+  vertical-align: -2px;
+}
+
+.place-legend__item--free::before {
+  background: #c9f1dc;
+  border: 1px solid #9fe3c2;
+}
+
+.place-legend__item--pmr::before {
+  background: #d4e2ff;
+  border: 1px solid #a9c4ff;
+}
+
+.place-legend__item--taken::before {
+  background: repeating-linear-gradient(135deg, #eeecf4 0 3px, #d9d5e6 3px 6px);
+  border: 1px solid #d9d5e6;
+}
+
+/* ----- Barre de confirmation de la place choisie ----- */
+.place-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid #ddd3ff;
+  background: linear-gradient(135deg, #efebff, #ffeaf2);
+  font-size: 0.85rem;
+  animation: slide-up 0.3s var(--ease-out) both;
+}
+
+@keyframes slide-up {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.pop-in {
+  animation: pop 0.4s var(--ease-pop) both;
+}
+
+@keyframes pop {
+  from { opacity: 0; scale: 0.9; }
+  to { opacity: 1; scale: 1; }
+}
+
+.form-success.pop-in {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
+}
+
+/* ----- Onglets de gestion ----- */
+.admin__tabs a {
+  transition: transform 0.18s var(--ease-out), box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.admin__tabs a:hover {
+  transform: translateY(-1px);
+}
+
+.admin__tabs a.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(91, 61, 245, 0.3);
+}
+
+/* ----- Moins de mouvement si l'utilisateur l'a demandé ----- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  body::before,
+  .layout__header {
+    animation: none !important;
   }
 }

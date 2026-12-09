@@ -1,4 +1,4 @@
-export type Role = "etudiant" | "personnel" | "visiteur" | "administrateur";
+export type Role = "etudiant" | "personnel" | "visiteur" | "gestionnaire" | "administrateur";
 
 export interface UserOut {
   id_utilisateur: number;

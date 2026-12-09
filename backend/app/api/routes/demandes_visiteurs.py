@@ -48,7 +48,7 @@ def list_my_demandes(
 def list_demandes(
     statut: Literal["en_attente", "validee", "refusee"] | None = Query(default=None),
     db: Session = Depends(get_db),
-    _admin: Utilisateur = Depends(require_roles("administrateur")),
+    _admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> list[DemandeVisiteurAdminOut]:
     query = db.query(DemandeVisiteur, Utilisateur).join(
         Utilisateur, Utilisateur.id_utilisateur == DemandeVisiteur.id_demandeur
@@ -70,7 +70,7 @@ def valider_demande(
     id_demande: int,
     payload: DemandeValidation,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> DemandeVisiteur:
     """Valide la demande et crée la réservation (place choisie ou attribuée)."""
     demande = demande_service.valider_demande(db, admin, id_demande, payload)
@@ -84,7 +84,7 @@ def refuser_demande(
     id_demande: int,
     payload: DemandeRefus,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> DemandeVisiteur:
     demande = demande_service.refuser_demande(db, admin, id_demande, payload)
     journaliser(db, admin.id_utilisateur, "demande.refus", "demande_visiteur", id_demande)

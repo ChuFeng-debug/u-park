@@ -3,7 +3,8 @@
 Usage : python -m app.seed.seed_data [--sans-historique]
 Réinitialise les tables métier (hors `role`, déjà peuplée par Alembic)
 et recrée un jeu de données cohérent pour une démonstration de bout en
-bout sur les profils étudiant, personnel, visiteur et administrateur.
+bout sur les profils étudiant, personnel, visiteur, gestionnaire des zones
+et administrateur des comptes.
 """
 
 import math
@@ -209,7 +210,10 @@ def seed(historique: bool = True) -> None:
             db, email="julie.visiteuse@campus.fr", prenom="Julie", nom="Petit", role_code="visiteur"
         )
         admin = _create_user(
-            db, email="admin@campus.fr", prenom="Sofia", nom="Admin", role_code="administrateur"
+            db, email="admin@campus.fr", prenom="Admin", nom="Comptes", role_code="administrateur"
+        )
+        gestionnaire = _create_user(
+            db, email="gestion@campus.fr", prenom="Sofia", nom="Logistique", role_code="gestionnaire"
         )
         db.flush()
 
@@ -311,7 +315,8 @@ def seed(historique: bool = True) -> None:
         print(f"  - étudiant PMR   : {pmr_etudiant.email}")
         print(f"  - personnel      : {personnel.email}")
         print(f"  - visiteur       : {visiteur.email}")
-        print(f"  - administrateur : {admin.email}")
+        print(f"  - administrateur : {admin.email}  (comptes, journal, statistiques)")
+        print(f"  - gestionnaire   : {gestionnaire.email}  (zones, réservations, demandes)")
         if historique:
             print(f"Historique simulé : {nb_simulees} réservations (60 jours passés, 7 à venir).")
     finally:

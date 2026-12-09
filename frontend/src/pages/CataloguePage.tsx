@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import { listParkings, listPlaces, listZones } from "../api/catalogue";
 import { createReservation } from "../api/reservations";
 import { useAuth } from "../contexts/AuthContext";
@@ -10,6 +11,7 @@ import type {
   PlaceWithDisponibilite,
   ZoneWithDisponibilite,
 } from "../types/api";
+import { isStaff } from "../utils/format";
 
 interface CreneauForm {
   jour: string; // YYYY-MM-DD
@@ -67,6 +69,7 @@ const ROLE_LABEL: Record<string, string> = {
   etudiant: "étudiants",
   personnel: "personnels",
   visiteur: "visiteurs",
+  gestionnaire: "gestionnaires",
   administrateur: "administrateurs",
 };
 
@@ -85,16 +88,16 @@ function isVisitorOnly(user: UserOut | null): boolean {
 }
 
 function canReserveInZone(user: UserOut | null, zone: ZoneWithDisponibilite): boolean {
-  // Les visiteurs passent par une demande validée par un administrateur.
+  // Les visiteurs passent par une demande validée par le gestionnaire des zones.
   if (!user || isVisitorOnly(user)) return false;
-  if (user.roles.includes("administrateur") || zone.roles_autorises === null) return true;
+  if (isStaff(user.roles) || zone.roles_autorises === null) return true;
   return user.roles.some((role) => zone.roles_autorises?.includes(role));
 }
 
 function canReservePlace(user: UserOut | null, place: PlaceWithDisponibilite): boolean {
   if (!user || !place.disponible) return false;
   if (place.type_place !== "pmr") return true;
-  return user.besoin_pmr || user.roles.includes("administrateur");
+  return user.besoin_pmr || isStaff(user.roles);
 }
 
 function placeStatus(place: PlaceWithDisponibilite): string {
@@ -127,6 +130,8 @@ function ZonePlaces({
   const [loading, setLoading] = useState(false);
   const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [reservingPlaceId, setReservingPlaceId] = useState<number | null>(null);
+  // Place choisie sur le plan, en attente de confirmation.
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   // Le message reste lié au créneau réservé : il disparaît si le créneau change.
   const [message, setMessage] = useState<{ text: string; creneau: Creneau } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -158,6 +163,7 @@ function ZonePlaces({
 
   function hide() {
     setExpanded(false);
+    setSelectedId(null);
     setMessage(null);
     setError(null);
   }
@@ -173,6 +179,7 @@ function ZonePlaces({
         date_fin: creneau.fin,
       });
       setMessage({ text: `Place ${place.numero_place} réservée le ${creneauLabel}.`, creneau });
+      setSelectedId(null);
       await load();
       onReserved();
     } catch (err) {
@@ -184,16 +191,17 @@ function ZonePlaces({
 
   if (!expanded) {
     return (
-      <button type="button" onClick={show}>
+      <button type="button" className="zone-card__open" onClick={show}>
         Voir les places
       </button>
     );
   }
 
   const visibles = (places ?? []).filter((place) => !onlyAvailable || place.disponible);
+  const selected = visibles.find((place) => place.id_place === selectedId) ?? null;
 
   return (
-    <>
+    <div className="place-picker">
       <label className="form-checkbox place-filter">
         <input
           type="checkbox"
@@ -202,42 +210,67 @@ function ZonePlaces({
         />
         Uniquement les places disponibles
       </label>
-      {loading && places === null && <p>Chargement…</p>}
+      {loading && places === null && <p className="muted">Chargement…</p>}
       {places !== null && visibles.length === 0 && (
         <p className="muted">Aucune place disponible sur ce créneau.</p>
       )}
-      <ul className="place-list">
-        {visibles.map((place) => (
-          <li key={place.id_place}>
-            <span>
-              <strong>{place.numero_place}</strong> · {TYPE_LABEL[place.type_place] ?? place.type_place}
-            </span>
-            <span className={`badge ${place.disponible ? "badge--available" : "badge--full"}`}>
-              {placeStatus(place)}
-            </span>
-            {canReserveZone && canReservePlace(user, place) && (
+      {/* Plan de la zone : une case par place. Une case est un vrai bouton, donc
+          utilisable au clavier ; aria-pressed indique la place choisie. */}
+      <ul className="place-grid" aria-label={`Places de la zone ${zone.nom_zone}`}>
+        {visibles.map((place, index) => {
+          const reservable = canReserveZone && canReservePlace(user, place);
+          const isSelected = place.id_place === selectedId;
+          const classes = [
+            "place-tile",
+            place.disponible ? "place-tile--free" : "place-tile--taken",
+            place.type_place === "pmr" ? "place-tile--pmr" : "",
+            isSelected ? "place-tile--selected" : "",
+          ].join(" ");
+          const type = TYPE_LABEL[place.type_place] ?? place.type_place;
+          return (
+            <li key={place.id_place} style={{ "--i": Math.min(index, 24) } as CSSProperties}>
               <button
                 type="button"
-                onClick={() => reserve(place)}
-                disabled={reservingPlaceId !== null}
+                className={classes}
+                disabled={!reservable || reservingPlaceId !== null}
+                aria-pressed={isSelected}
+                aria-label={`Place ${place.numero_place}, ${type}, ${placeStatus(place)}`}
+                title={`${place.numero_place} · ${type} · ${placeStatus(place)}`}
+                onClick={() => setSelectedId(isSelected ? null : place.id_place)}
               >
-                {reservingPlaceId === place.id_place ? "Réservation…" : "Réserver"}
+                <span className="place-tile__num">{place.numero_place}</span>
+                {place.type_place !== "standard" && <span className="place-tile__type">{type}</span>}
               </button>
-            )}
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
+      <p className="place-legend" aria-hidden="true">
+        <span className="place-legend__item place-legend__item--free">libre</span>
+        <span className="place-legend__item place-legend__item--pmr">PMR</span>
+        <span className="place-legend__item place-legend__item--taken">prise</span>
+      </p>
+      {selected && (
+        <div className="place-confirm" role="status">
+          <span>
+            Place <strong>{selected.numero_place}</strong> choisie
+          </span>
+          <button type="button" onClick={() => reserve(selected)} disabled={reservingPlaceId !== null}>
+            {reservingPlaceId === selected.id_place ? "Réservation…" : "Réserver cette place"}
+          </button>
+        </div>
+      )}
       {/* Comparaison par référence, volontaire : le parent recrée l'objet
           `creneau` dès que l'utilisateur change de date ou d'heure, donc
           l'égalité échoue et la confirmation disparaît d'elle-même. Elle ne
           peut ainsi jamais rester affichée sous un créneau qu'elle ne
           concerne plus. */}
-      {message?.creneau === creneau && <p className="form-success">{message.text}</p>}
+      {message?.creneau === creneau && <p className="form-success pop-in">{message.text}</p>}
       {error && <p className="form-error">{error}</p>}
       <button type="button" className="link-button" onClick={hide}>
         Afficher moins
       </button>
-    </>
+    </div>
   );
 }
 
@@ -362,16 +395,21 @@ export default function CataloguePage() {
       </section>
       {error && <p className="form-error">{error}</p>}
       {parkings.length === 0 && !error && <p>Aucun parking pour le moment.</p>}
-      {parkings.map((parking) => (
-        <section key={parking.id_parking} className="parking-card">
+      {parkings.map((parking, index) => (
+        <section
+          key={parking.id_parking}
+          className="parking-card"
+          style={{ "--i": Math.min(index, 8) } as CSSProperties}
+        >
           <h2>{parking.nom_parking}</h2>
           <p>{parking.localisation_parking}</p>
           {parking.description_parking && <p className="muted">{parking.description_parking}</p>}
           <div className="zone-list">
-            {(zonesByParking[parking.id_parking] ?? []).map((zone) => (
+            {(zonesByParking[parking.id_parking] ?? []).map((zone, zoneIndex) => (
               <div
                 key={zone.id_zone}
                 className={`zone-card ${zone.zone_active ? "" : "zone-card--blocked"}`}
+                style={{ "--i": Math.min(zoneIndex, 8) } as CSSProperties}
               >
                 <h3>{zone.nom_zone}</h3>
                 <p>

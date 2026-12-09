@@ -50,7 +50,8 @@ démo : voir la sortie du script de seed (mot de passe commun
 | Étudiant PMR | `karim.pmr@campus.fr` | Idem, avec accès aux places PMR |
 | Personnel | `marc.personnel@campus.fr` | Idem, avec accès aux zones réservées aux personnels |
 | Visiteur | `julie.visiteuse@campus.fr` | Demander une place pour un créneau, suivre la réponse |
-| Administrateur | `admin@campus.fr` | Tableau de bord, zones et blocages, règles d'accès, demandes visiteurs, incidents, réservations, comptes, journal |
+| Gestionnaire des zones | `gestion@campus.fr` | Zones et blocages, règles d'accès, demandes visiteurs, incidents, réservations |
+| Administrateur (comptes) | `admin@campus.fr` | Tableau de bord, utilisateurs et rôles, journal |
 
 Tous les utilisateurs disposent de « Mon compte » (profil, mot de passe, export et suppression RGPD).
 

@@ -67,7 +67,7 @@ def get_zone(
 def create_zone(
     payload: ZoneCreate,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> Zone:
     if db.get(Parking, payload.id_parking) is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Parking inconnu")
@@ -84,7 +84,7 @@ def update_zone(
     id_zone: int,
     payload: ZoneUpdate,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> Zone:
     zone = db.get(Zone, id_zone)
     if zone is None:

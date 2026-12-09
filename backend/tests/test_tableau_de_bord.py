@@ -26,7 +26,7 @@ def _maintenant() -> datetime:
 
 @pytest.fixture()
 def reservation(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     headers = make_user()
     created = client.post(
         "/reservations", json={"id_place": place["id_place"], **_slot()}, headers=headers
@@ -64,9 +64,9 @@ def test_passage_only_by_owner(client, make_user, reservation):
 
 def test_missed_reservation_becomes_no_show(client, make_user, reservation):
     _deplacer(reservation["id"], _maintenant() - timedelta(hours=1), duree_heures=3)
-    admin = make_user("administrateur")
+    gestion = make_user("gestionnaire")
 
-    marked = client.post("/admin/reservations/no-shows", headers=admin)
+    marked = client.post("/admin/reservations/no-shows", headers=gestion)
     assert marked.status_code == 200
     assert marked.json()["reservations_marquees"] >= 1
 
@@ -86,13 +86,15 @@ def test_honored_reservation_is_not_a_no_show(client, make_user, reservation):
     client.post(f"/reservations/{reservation['id']}/passage", headers=reservation["headers"])
     _deplacer(reservation["id"], _maintenant() - timedelta(hours=1), duree_heures=3)
 
-    client.post("/admin/reservations/no-shows", headers=make_user("administrateur"))
+    client.post("/admin/reservations/no-shows", headers=make_user("gestionnaire"))
     detail = client.get(f"/reservations/{reservation['id']}", headers=reservation["headers"]).json()
     assert detail["statut_reservation"] == "confirmee"
 
 
-def test_only_admin_triggers_no_shows(client, make_user):
-    assert client.post("/admin/reservations/no-shows", headers=make_user()).status_code == 403
+def test_only_gestionnaire_triggers_no_shows(client, make_user):
+    for role in ("etudiant", "administrateur"):
+        response = client.post("/admin/reservations/no-shows", headers=make_user(role))
+        assert response.status_code == 403
 
 
 # ---------- Statistiques ----------
@@ -106,7 +108,7 @@ def _local(jour: str, heure: int) -> datetime:
 def test_statistics_reflect_dataset(client, make_user):
     """Critère d'acceptation : le tableau de bord reflète réservations et annulations."""
     admin = make_user("administrateur")
-    place = _create_place(client, admin)  # 1 place, zone ouverte de 7 h à 20 h (13 h)
+    place = _create_place(client, make_user("gestionnaire"))  # 1 place, ouverte de 7 h à 20 h (13 h)
     id_parking = client.get(f"/zones/{place['id_zone']}").json()["id_parking"]
     id_user = client.get("/auth/me", headers=admin).json()["id_utilisateur"]
 

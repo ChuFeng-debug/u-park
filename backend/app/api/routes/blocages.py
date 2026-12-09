@@ -15,7 +15,7 @@ router = APIRouter(prefix="/blocages", tags=["administration"])
 def list_blocages(
     id_zone: int | None = Query(default=None),
     db: Session = Depends(get_db),
-    _admin: Utilisateur = Depends(require_roles("administrateur")),
+    _admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> list[Blocage]:
     query = db.query(Blocage)
     if id_zone is not None:
@@ -27,7 +27,7 @@ def list_blocages(
 def create_blocage(
     payload: BlocageCreate,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> BlocageCreated:
     """Bloque une zone sur une période ; les réservations concernées sont annulées."""
     blocage, annulees = blocage_service.create_blocage(db, admin, payload)
@@ -42,7 +42,7 @@ def create_blocage(
 def delete_blocage(
     id_blocage: int,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> None:
     blocage_service.delete_blocage(db, id_blocage)
     journaliser(db, admin.id_utilisateur, "blocage.suppression", "blocage", id_blocage)
