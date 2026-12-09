@@ -1,6 +1,6 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,7 @@ from app.schemas.auth import (
     UserUpdate,
 )
 from app.services import comptes as compte_service
+from app.services import pmr as pmr_service
 from app.services.journal import champs_modifies, journaliser
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -32,7 +33,11 @@ def _to_user_out(user: Utilisateur, db: Session) -> UserOut:
         nom_utilisateur=user.nom_utilisateur,
         prenom_utilisateur=user.prenom_utilisateur,
         statut_compte=user.statut_compte,
-        besoin_pmr=user.besoin_pmr,
+        besoin_pmr=pmr_service.pmr_actif(user, pmr_service.aujourd_hui()),
+        statut_pmr=user.statut_pmr,
+        date_fin_declaree_pmr=user.date_fin_declaree_pmr,
+        date_fin_validite_pmr=user.date_fin_validite_pmr,
+        motif_refus_pmr=user.motif_refus_pmr,
         roles=sorted(get_user_roles(user, db)),
     )
 
@@ -57,7 +62,9 @@ def register(payload: UserRegister, db: Session = Depends(get_db)) -> UserOut:
         nom_utilisateur=payload.nom_utilisateur,
         prenom_utilisateur=payload.prenom_utilisateur,
         statut_compte="actif",
-        besoin_pmr=payload.besoin_pmr,
+        # L'accès PMR ne se déclare pas à l'inscription : il est accordé après
+        # vérification de la carte (POST /auth/me/pmr).
+        besoin_pmr=False,
         date_creation_compte=now,
     )
     db.add(user)
@@ -141,3 +148,30 @@ def delete_me(
     annulees = compte_service.anonymiser(db, user, payload.mot_de_passe)
     journaliser(db, user.id_utilisateur, "rgpd.suppression", "utilisateur", user.id_utilisateur,
                 f"{annulees} réservation(s) annulée(s)")
+
+
+@router.post("/me/pmr", response_model=UserOut)
+async def demander_acces_pmr(
+    date_fin_validite: date = Form(..., description="Fin de validité de la carte"),
+    consentement: bool = Form(..., description="Accord pour la vérification de la carte"),
+    justificatif: UploadFile = File(..., description="Photo ou PDF de la carte (5 Mo max.)"),
+    user: Utilisateur = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserOut:
+    """Demande d'accès PMR : photo de la carte mobilité inclusion, vérifiée
+    par un administrateur puis supprimée."""
+    # Lecture bornée : on ne charge jamais plus que la taille autorisée + 1 octet.
+    contenu = await justificatif.read(pmr_service.TAILLE_MAX + 1)
+    pmr_service.demander(db, user, date_fin_validite, contenu, consentement)
+    journaliser(db, user.id_utilisateur, "pmr.demande", "utilisateur", user.id_utilisateur)
+    return _to_user_out(user, db)
+
+
+@router.delete("/me/pmr", response_model=UserOut)
+def renoncer_acces_pmr(
+    user: Utilisateur = Depends(get_current_user), db: Session = Depends(get_db)
+) -> UserOut:
+    """Retire l'accès PMR et efface toutes les données PMR du compte."""
+    pmr_service.renoncer(db, user)
+    journaliser(db, user.id_utilisateur, "pmr.renonciation", "utilisateur", user.id_utilisateur)
+    return _to_user_out(user, db)

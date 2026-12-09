@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
@@ -16,7 +17,6 @@ class UserRegister(BaseModel):
     nom_utilisateur: str
     prenom_utilisateur: str
     role: str
-    besoin_pmr: bool = False
 
 
 class UserOut(BaseModel):
@@ -25,7 +25,12 @@ class UserOut(BaseModel):
     nom_utilisateur: str
     prenom_utilisateur: str
     statut_compte: str
+    # Accès PMR effectif aujourd'hui : carte vérifiée et encore valable.
     besoin_pmr: bool
+    statut_pmr: Literal["aucun", "en_attente", "verifie", "refuse"] = "aucun"
+    date_fin_declaree_pmr: date | None = None
+    date_fin_validite_pmr: date | None = None
+    motif_refus_pmr: str | None = None
     roles: list[str]
 
     model_config = {"from_attributes": True}
@@ -34,7 +39,8 @@ class UserOut(BaseModel):
 class UserUpdate(BaseModel):
     nom_utilisateur: str | None = Field(default=None, min_length=1, max_length=80)
     prenom_utilisateur: str | None = Field(default=None, min_length=1, max_length=80)
-    besoin_pmr: bool | None = None
+    # L'accès PMR ne se déclare plus ici : il passe par la vérification de la
+    # carte (POST /auth/me/pmr).
 
 
 class PasswordChange(BaseModel):

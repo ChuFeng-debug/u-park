@@ -33,6 +33,7 @@ from app.services.exceptions import (
     InvalidRequestError,
     NotFoundError,
 )
+from app.services.pmr import pmr_actif
 
 # Rôles du personnel de gestion, non soumis aux règles d'accès des zones ni à
 # la restriction PMR quand ils réservent (tests, événements, dépannage).
@@ -83,7 +84,9 @@ def _check_access(
 ) -> None:
     if STAFF_ROLES & user_roles:
         return
-    if place.type_place == "pmr" and not user.besoin_pmr:
+    if place.type_place == "pmr" and not pmr_actif(user, jour):
+        if user.besoin_pmr:
+            raise AccessDeniedError("Votre carte mobilité inclusion n'est plus valable ce jour-là")
         raise AccessDeniedError("Place réservée aux personnes à mobilité réduite")
     allowed = roles_autorises(db, zone.id_zone, jour)
     if allowed is not None and not user_roles & allowed:

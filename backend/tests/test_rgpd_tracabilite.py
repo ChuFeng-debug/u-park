@@ -45,7 +45,8 @@ def test_update_profile(client):
     )
     assert response.status_code == 200
     assert response.json()["prenom_utilisateur"] == "Alexis"
-    assert response.json()["besoin_pmr"] is True
+    # L'accès PMR ne se déclare plus soi-même : il faut une carte vérifiée.
+    assert response.json()["besoin_pmr"] is False
 
 
 def test_change_password(client):

@@ -24,6 +24,10 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    # Dossier des photos de carte PMR en attente de vérification. Jamais servi
+    # directement : seul un administrateur y accède, via l'API.
+    upload_dir: str = "uploads"
+
     @property
     def database_url(self) -> str:
         return (

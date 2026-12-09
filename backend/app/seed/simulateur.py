@@ -84,6 +84,7 @@ def _creer_population(db: Session, mot_de_passe_hash: str, rng: random.Random) -
                     "prenom_utilisateur": rng.choice(PRENOMS),
                     "statut_compte": "actif",
                     "besoin_pmr": pmr,
+                    "statut_pmr": "verifie" if pmr else "aucun",
                     "date_creation_compte": now,
                 }
                 for i in range(nombre)
