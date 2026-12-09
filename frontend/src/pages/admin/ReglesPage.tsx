@@ -6,7 +6,7 @@ import { ErrorMessage, Loading, SuccessMessage } from "../../components/Feedback
 import { useApi } from "../../hooks/useApi";
 import { useZonesIndex } from "../../hooks/useZonesIndex";
 import type { RegleAccesOut } from "../../types/api";
-import { ROLE_LABEL, ROLES, toDateInput } from "../../utils/format";
+import { ROLE_LABEL, ROLES, STAFF_ROLES, toDateInput } from "../../utils/format";
 
 function RolesPicker({
   value,
@@ -20,7 +20,7 @@ function RolesPicker({
   return (
     <fieldset className="checkbox-group">
       <legend>Rôles autorisés</legend>
-      {ROLES.filter((r) => r !== "administrateur").map((role) => (
+      {ROLES.filter((r) => !STAFF_ROLES.includes(r)).map((role) => (
         <label key={role} className="form-checkbox">
           <input
             type="checkbox"

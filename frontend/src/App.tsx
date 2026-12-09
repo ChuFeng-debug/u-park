@@ -11,7 +11,7 @@ import MesDemandesPage from "./pages/MesDemandesPage";
 import RegisterPage from "./pages/RegisterPage";
 import ReservationsPage from "./pages/ReservationsPage";
 import AdminLayout from "./pages/admin/AdminLayout";
-import DashboardPage from "./pages/admin/DashboardPage";
+import AdminHome from "./pages/admin/AdminHome";
 import DemandesPage from "./pages/admin/DemandesPage";
 import IncidentsAdminPage from "./pages/admin/IncidentsPage";
 import JournalPage from "./pages/admin/JournalPage";
@@ -27,7 +27,7 @@ import ZonesPage from "./pages/admin/ZonesPage";
  * qui ne servent qu'à filtrer l'accès et à rendre un <Outlet /> :
  *   Layout         → en-tête + pied de page communs à toutes les pages
  *   ProtectedRoute → exige un utilisateur connecté, quel que soit son rôle
- *   RoleRoute      → exige en plus un rôle précis (visiteur, administrateur)
+ *   RoleRoute      → exige en plus un rôle précis (visiteur, gestionnaire, administrateur)
  *
  * L'intérêt de cette imbrication est qu'une page n'a aucune vérification de
  * droits à faire elle-même : sa simple position dans l'arbre la protège.
@@ -48,16 +48,23 @@ export default function App() {
         <Route element={<RoleRoute roles={["visiteur"]} />}>
           <Route path="/demandes" element={<MesDemandesPage />} />
         </Route>
-        <Route element={<RoleRoute roles={["administrateur"]} />}>
+        {/* Deux rôles de gestion : l'administrateur gère les comptes, le
+            gestionnaire gère les zones. Chaque groupe de pages est gardé par
+            son propre rôle ; /admin choisit la page d'accueil selon le rôle. */}
+        <Route element={<RoleRoute roles={["administrateur", "gestionnaire"]} />}>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<DashboardPage />} />
-            <Route path="zones" element={<ZonesPage />} />
-            <Route path="regles" element={<ReglesPage />} />
-            <Route path="demandes" element={<DemandesPage />} />
-            <Route path="incidents" element={<IncidentsAdminPage />} />
-            <Route path="reservations" element={<ReservationsAdminPage />} />
-            <Route path="utilisateurs" element={<UtilisateursPage />} />
-            <Route path="journal" element={<JournalPage />} />
+            <Route index element={<AdminHome />} />
+            <Route element={<RoleRoute roles={["administrateur"]} />}>
+              <Route path="utilisateurs" element={<UtilisateursPage />} />
+              <Route path="journal" element={<JournalPage />} />
+            </Route>
+            <Route element={<RoleRoute roles={["gestionnaire"]} />}>
+              <Route path="zones" element={<ZonesPage />} />
+              <Route path="regles" element={<ReglesPage />} />
+              <Route path="demandes" element={<DemandesPage />} />
+              <Route path="incidents" element={<IncidentsAdminPage />} />
+              <Route path="reservations" element={<ReservationsAdminPage />} />
+            </Route>
           </Route>
         </Route>
         {/* Toute URL inconnue retombe sur le catalogue. `replace` évite
