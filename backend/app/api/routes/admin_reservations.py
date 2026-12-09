@@ -27,7 +27,7 @@ def list_reservations(
     au: datetime | None = Query(default=None, description="Réservations commençant avant"),
     limit: int = Query(default=200, ge=1, le=1000),
     db: Session = Depends(get_db),
-    _admin: Utilisateur = Depends(require_roles("administrateur")),
+    _admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> list[ReservationAdminOut]:
     query = (
         db.query(Reservation, Place, Utilisateur)
@@ -58,7 +58,7 @@ def list_reservations(
 @router.post("/no-shows")
 def marquer_no_shows(
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> dict[str, int]:
     """Marque "no_show" les réservations non honorées après le délai de grâce."""
     marquees = reservation_service.marquer_no_shows(db)
@@ -72,7 +72,7 @@ def cancel_reservation(
     id_reservation: int,
     payload: ReservationCancel,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> Reservation:
     reservation = reservation_service.admin_cancel_reservation(
         db, id_reservation, payload.motif_annulation

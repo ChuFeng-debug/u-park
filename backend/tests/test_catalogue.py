@@ -55,7 +55,7 @@ def test_create_parking_requires_admin(client):
 
 
 def test_create_zone_and_disponibilite(client, make_user):
-    headers = make_user("administrateur")
+    headers = make_user("gestionnaire")
     parking = _create_parking(client, headers)
 
     zone_response = client.post(
@@ -96,7 +96,7 @@ def test_create_zone_and_disponibilite(client, make_user):
 
 
 def test_blocked_zone_has_zero_disponibilite(client, make_user):
-    headers = make_user("administrateur")
+    headers = make_user("gestionnaire")
     parking = _create_parking(client, headers)
     zone = client.post(
         "/zones",

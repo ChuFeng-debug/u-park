@@ -17,7 +17,7 @@ def _zone_libres(client, id_zone: int, creneau: dict) -> int:
 
 
 def test_reservation_reduces_availability_only_on_its_slot(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     matin, apres_midi = _creneau(10), _creneau(14)
     assert _zone_libres(client, place["id_zone"], matin) == 1
 
@@ -36,7 +36,7 @@ def test_reservation_reduces_availability_only_on_its_slot(client, make_user):
 
 
 def test_cancellation_frees_the_slot(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     user_headers = make_user()
     created = client.post(
         "/reservations", json={"id_place": place["id_place"], **_slot(10)}, headers=user_headers
@@ -47,7 +47,7 @@ def test_cancellation_frees_the_slot(client, make_user):
 
 
 def test_blocage_makes_zone_unavailable_on_its_period(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     demain = datetime.now(PARIS).date() + timedelta(days=1)
     debut = datetime.combine(demain, time(9), tzinfo=PARIS).astimezone(UTC)
     with SessionLocal() as db:
@@ -88,7 +88,7 @@ def test_invalid_slot_parameters(client):
 def test_zone_exposes_allowed_roles(client, make_user):
     from tests.test_reservations import _add_rule
 
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     assert client.get(f"/zones/{place['id_zone']}").json()["roles_autorises"] is None
 
     _add_rule(place["id_zone"], ["personnel", "visiteur"])

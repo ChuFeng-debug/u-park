@@ -48,7 +48,7 @@ def get_place(id_place: int, db: Session = Depends(get_db)) -> Place:
 def create_place(
     payload: PlaceCreate,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> Place:
     if db.get(Zone, payload.id_zone) is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Zone inconnue")
@@ -65,7 +65,7 @@ def update_place(
     id_place: int,
     payload: PlaceUpdate,
     db: Session = Depends(get_db),
-    admin: Utilisateur = Depends(require_roles("administrateur")),
+    admin: Utilisateur = Depends(require_roles("gestionnaire")),
 ) -> Place:
     place = db.get(Place, id_place)
     if place is None:

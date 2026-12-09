@@ -16,7 +16,7 @@ def _blocage_payload(id_zone: int, start_hour: int = 9, duration_hours: int = 4)
 
 
 def test_blocage_cancels_overlapping_reservations(client, make_user):
-    admin = make_user("administrateur")
+    admin = make_user("gestionnaire")
     place = _create_place(client, admin)
     user = make_user()
     reservation = client.post(
@@ -38,7 +38,7 @@ def test_blocage_cancels_overlapping_reservations(client, make_user):
 
 
 def test_blocage_requires_admin(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     response = client.post(
         "/blocages", json=_blocage_payload(place["id_zone"]), headers=make_user("personnel")
     )
@@ -49,7 +49,7 @@ def test_blocage_requires_admin(client, make_user):
 
 
 def test_admin_manages_access_rules(client, make_user):
-    admin = make_user("administrateur")
+    admin = make_user("gestionnaire")
     place = _create_place(client, admin)
     payload = {
         "id_zone": place["id_zone"],
@@ -79,7 +79,7 @@ def test_admin_manages_access_rules(client, make_user):
 
 
 def test_access_rule_with_unknown_role_rejected(client, make_user):
-    admin = make_user("administrateur")
+    admin = make_user("gestionnaire")
     place = _create_place(client, admin)
     response = client.post(
         "/regles-acces",
@@ -97,7 +97,7 @@ def test_access_rule_with_unknown_role_rejected(client, make_user):
 
 def test_simple_user_cannot_modify_parking_rules(client, make_user):
     """Critère d'acceptation : un utilisateur simple ne modifie pas les règles."""
-    admin = make_user("administrateur")
+    admin = make_user("gestionnaire")
     place = _create_place(client, admin)
     for role in ("etudiant", "personnel", "visiteur"):
         headers = make_user(role)
@@ -133,7 +133,7 @@ def _demande_payload(start_hour: int = 10) -> dict:
 
 
 def test_visitor_cannot_reserve_directly(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     response = client.post(
         "/reservations",
         json={"id_place": place["id_place"], **_slot()},
@@ -143,7 +143,7 @@ def test_visitor_cannot_reserve_directly(client, make_user):
 
 
 def test_visitor_request_validated_with_chosen_place(client, make_user):
-    admin = make_user("administrateur")
+    admin = make_user("gestionnaire")
     place = _create_place(client, admin)
     visiteur = make_user("visiteur")
 
@@ -174,7 +174,7 @@ def test_visitor_request_validated_with_chosen_place(client, make_user):
 
 
 def test_visitor_request_auto_assigns_a_place(client, make_user):
-    admin = make_user("administrateur")
+    admin = make_user("gestionnaire")
     _create_place(client, admin)
     visiteur = make_user("visiteur")
     id_demande = client.post(
@@ -187,7 +187,7 @@ def test_visitor_request_auto_assigns_a_place(client, make_user):
 
 
 def test_visitor_request_refused(client, make_user):
-    admin = make_user("administrateur")
+    admin = make_user("gestionnaire")
     visiteur = make_user("visiteur")
     id_demande = client.post(
         "/demandes-visiteurs", json=_demande_payload(), headers=visiteur
@@ -213,7 +213,7 @@ def test_only_visitors_create_requests(client, make_user):
 
 
 def test_incident_lifecycle(client, make_user):
-    admin = make_user("administrateur")
+    admin = make_user("gestionnaire")
     place = _create_place(client, admin)
     user = make_user()
 
@@ -252,7 +252,7 @@ def test_incident_lifecycle(client, make_user):
 
 
 def test_admin_lists_and_cancels_any_reservation(client, make_user):
-    admin = make_user("administrateur")
+    admin = make_user("gestionnaire")
     place = _create_place(client, admin)
     user = make_user()
     reservation = client.post(

@@ -71,7 +71,7 @@ def test_change_password(client):
 
 
 def test_export_contains_user_data_without_password(client, make_user):
-    place = _create_place(client, make_user("administrateur"))
+    place = _create_place(client, make_user("gestionnaire"))
     _, headers = _register(client)
     client.post("/reservations", json={"id_place": place["id_place"], **_slot()}, headers=headers)
 
@@ -86,7 +86,8 @@ def test_export_contains_user_data_without_password(client, make_user):
 
 def test_delete_account_anonymizes_and_cancels_future_reservations(client, make_user):
     admin = make_user("administrateur")
-    place = _create_place(client, admin)
+    gestion = make_user("gestionnaire")
+    place = _create_place(client, gestion)
     email, headers = _register(client)
     id_user = _me(client, headers)["id_utilisateur"]
     reservation = client.post(
@@ -114,7 +115,7 @@ def test_delete_account_anonymizes_and_cancels_future_reservations(client, make_
     assert anonyme["nom_utilisateur"] != "Durand"
 
     listed = client.get(
-        "/admin/reservations", params={"id_zone": place["id_zone"]}, headers=admin
+        "/admin/reservations", params={"id_zone": place["id_zone"]}, headers=gestion
     ).json()
     [resa] = [r for r in listed if r["id_reservation"] == reservation["id_reservation"]]
     assert resa["statut_reservation"] == "annulee"
@@ -125,7 +126,7 @@ def test_delete_account_anonymizes_and_cancels_future_reservations(client, make_
 
 def test_important_actions_are_logged_without_personal_data(client, make_user):
     admin = make_user("administrateur")
-    place = _create_place(client, admin)
+    place = _create_place(client, make_user("gestionnaire"))
     email, headers = _register(client)
     id_user = _me(client, headers)["id_utilisateur"]
 
@@ -147,13 +148,14 @@ def test_important_actions_are_logged_without_personal_data(client, make_user):
         assert "@" not in detail and "Nouveau-Nom" not in detail and "motdepasse" not in detail
 
 
-def test_admin_actions_are_logged(client, make_user):
+def test_gestion_actions_are_logged(client, make_user):
     admin = make_user("administrateur")
-    place = _create_place(client, admin)
-    id_admin = _me(client, admin)["id_utilisateur"]
-    client.patch(f"/zones/{place['id_zone']}", json={"zone_active": False}, headers=admin)
+    gestion = make_user("gestionnaire")
+    place = _create_place(client, gestion)
+    id_gestion = _me(client, gestion)["id_utilisateur"]
+    client.patch(f"/zones/{place['id_zone']}", json={"zone_active": False}, headers=gestion)
 
-    traces = _traces(client, admin, id_admin)
+    traces = _traces(client, admin, id_gestion)
     modif = [t for t in traces if t["type_action"] == "zone.modification"]
     assert modif and modif[0]["detail_action"] == "champs : zone_active"
 

@@ -16,8 +16,9 @@ from tests.test_reservations import PARIS, _create_place, _slot
 
 
 def test_parcours_integre_des_4_criteres(client, make_user):
-    admin = make_user("administrateur")
-    place = _create_place(client, admin)  # zone ouverte de 7 h à 20 h, une seule place
+    admin = make_user("administrateur")  # comptes et statistiques
+    gestion = make_user("gestionnaire")  # zones, blocages
+    place = _create_place(client, gestion)  # zone ouverte de 7 h à 20 h, une seule place
     creneau = _creneau(10)  # demain, 10 h - 12 h (heure de Paris)
 
     # Une étudiante s'inscrit elle-même, puis se connecte.
@@ -52,11 +53,11 @@ def test_parcours_integre_des_4_criteres(client, make_user):
     assert annulation.json()["statut_reservation"] == "annulee"
     assert _zone_libres(client, place["id_zone"], creneau) == 1
 
-    # --- Critère 2 : l'administration bloque la zone et voit l'impact ---
+    # --- Critère 2 : le gestionnaire des zones bloque la zone et voit l'impact ---
     id_resa_2 = client.post(
         "/reservations", json={"id_place": place["id_place"], **_slot(10)}, headers=alice
     ).json()["id_reservation"]
-    blocage = client.post("/blocages", json=_blocage_payload(place["id_zone"]), headers=admin)
+    blocage = client.post("/blocages", json=_blocage_payload(place["id_zone"]), headers=gestion)
     assert blocage.status_code == 201
     assert blocage.json()["reservations_annulees"] == 1
 
